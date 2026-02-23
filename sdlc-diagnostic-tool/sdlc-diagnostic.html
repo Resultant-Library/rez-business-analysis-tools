@@ -1,0 +1,3035 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SDLC Diagnostic Interview Tool</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    >
+    <style>
+      :root {
+        --slate-900: #1e293b;
+        --slate-800: #334155;
+        --slate-100: #f1f5f9;
+        --blue-600: #1c2951;
+        --blue-700: #162141;
+        --blue-800: #141e3c;
+        --blue-900: #111830;
+        --bs-primary: #1c2951;
+        --bs-primary-rgb: 28, 41, 81;
+        --bs-link-color: #1c2951;
+        --bs-link-hover-color: #141e3c;
+        --bs-focus-ring-color: rgba(28, 41, 81, 0.25);
+      }
+
+      body {
+        background-color: #f8fafc;
+      }
+
+      /* Force Bootstrap primary component palette to deep navy */
+      .btn-primary {
+        --bs-btn-bg: var(--blue-600);
+        --bs-btn-border-color: var(--blue-600);
+        --bs-btn-hover-bg: var(--blue-700);
+        --bs-btn-hover-border-color: var(--blue-800);
+        --bs-btn-active-bg: var(--blue-800);
+        --bs-btn-active-border-color: var(--blue-900);
+        --bs-btn-disabled-bg: var(--blue-600);
+        --bs-btn-disabled-border-color: var(--blue-600);
+        --bs-btn-focus-shadow-rgb: 28, 41, 81;
+      }
+
+      .btn-outline-primary {
+        --bs-btn-color: var(--blue-600);
+        --bs-btn-border-color: var(--blue-600);
+        --bs-btn-hover-bg: var(--blue-600);
+        --bs-btn-hover-border-color: var(--blue-600);
+        --bs-btn-active-bg: var(--blue-800);
+        --bs-btn-active-border-color: var(--blue-800);
+        --bs-btn-disabled-color: var(--blue-600);
+        --bs-btn-disabled-border-color: var(--blue-600);
+        --bs-btn-focus-shadow-rgb: 28, 41, 81;
+      }
+
+      .progress {
+        --bs-progress-bar-bg: var(--blue-600);
+      }
+
+      .nav-pills {
+        --bs-nav-pills-link-active-bg: var(--blue-600);
+      }
+
+      .text-primary {
+        color: var(--blue-600) !important;
+      }
+
+      .bg-primary {
+        background-color: var(--blue-600) !important;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: auto;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        width: auto;
+        height: auto;
+        z-index: 1100;
+        background: #fff;
+        color: #111827;
+        border: 2px solid var(--blue-600);
+        border-radius: 0.375rem;
+        padding: 0.5rem 0.75rem;
+      }
+
+      .app-header {
+        background: var(--blue-600);
+      }
+
+      .mode-nav .btn {
+        min-width: 8rem;
+      }
+
+      #engagementSelect.form-select-sm {
+        height: calc(1.5em + 0.5rem + 2px);
+      }
+
+      .header-action-btn {
+        width: 92px;
+        height: calc(1.5em + 0.5rem + 2px);
+        padding-top: 0;
+        padding-bottom: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+      }
+
+      .phase-pill {
+        white-space: nowrap;
+      }
+
+      .question-card {
+        border: 1px solid #dbe3ee;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .sidebar-card {
+        border: 1px solid #dbe3ee;
+      }
+
+      .answer-option {
+        text-align: left;
+        min-height: 2.75rem;
+      }
+
+      .unknown-chip {
+        font-size: 0.8rem;
+      }
+
+      .summary-stat {
+        border: 1px solid #dbe3ee;
+      }
+
+      .sidebar-accordion .accordion-button {
+        font-weight: 600;
+      }
+
+      .sidebar-accordion .accordion-button .badge {
+        flex-shrink: 0;
+      }
+
+      .phase-note {
+        min-height: 7rem;
+      }
+
+      .phase-accordion-button .phase-header-content {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-right: 0.5rem;
+      }
+
+      .phase-accordion-button .phase-header-label {
+        font-weight: 500;
+      }
+
+      .phase-accordion-button .phase-header-metrics {
+        min-width: 170px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+      }
+
+      .phase-accordion-button .phase-metric-count {
+        min-width: 44px;
+        text-align: center;
+      }
+
+      .phase-accordion-button .phase-metric-flags {
+        min-width: 82px;
+        text-align: center;
+      }
+
+      .pre-export {
+        max-height: 26rem;
+        overflow: auto;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 0.5rem;
+        font-size: 0.85rem;
+      }
+
+      .save-status-dock {
+        position: fixed;
+        right: 1rem;
+        bottom: 4.25rem;
+        z-index: 1050;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid #dbe3ee;
+        border-radius: 0.375rem;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.8rem;
+        color: #64748b;
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 0.8s ease, transform 0.8s ease;
+        pointer-events: none;
+      }
+
+      .save-status-dock.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .save-status-dock.is-error {
+        color: #b91c1c;
+        border-color: #fca5a5;
+        background: rgba(254, 242, 242, 0.97);
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        body {
+          background: #fff;
+        }
+
+        .print-card {
+          border: 1px solid #d1d5db;
+          margin-bottom: 0.75rem;
+          page-break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+    <header class="app-header text-white border-bottom border-dark-subtle no-print">
+      <div class="container-fluid py-3 px-3 px-lg-4">
+        <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+          <div>
+            <h1 class="h4 mb-1">SDLC Diagnostic Interview Tool</h1>
+            <p class="mb-0 text-white-50">Turn fragmented SDLC signals into clear, defensible insight.</p>
+          </div>
+          <div class="d-flex flex-column flex-md-row align-items-md-center gap-2">
+            <label for="engagementSelect" class="form-label text-white-50 mb-0">Engagement</label>
+            <select id="engagementSelect" class="form-select form-select-sm" aria-label="Select engagement"></select>
+            <button id="newEngagementBtn" type="button" class="btn btn-sm btn-success fw-semibold header-action-btn">New +</button>
+            <button id="deleteEngagementBtn" type="button" class="btn btn-sm btn-danger header-action-btn">
+              <span class="d-inline-flex align-items-center gap-1">
+                <span>Delete</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0A.5.5 0 0 1 8.5 6v6a.5.5 0 0 1-1 0V6A.5.5 0 0 1 8 5.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                  <path d="M14.5 3a1 1 0 0 1-1 1h-1v9a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V4h-1a1 1 0 1 1 0-2h3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3a1 1 0 0 1 1 1M4.118 4 4.5 13a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1L11.882 4zM2.5 3h11z"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainContent" class="container-fluid px-3 px-lg-4 py-3 pb-5">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between mb-3 gap-2 no-print">
+        <div class="mode-nav btn-group" role="group" aria-label="Select workspace mode">
+          <button id="modeInterviewBtn" type="button" class="btn btn-primary">Interview</button>
+          <button id="modeDashboardBtn" type="button" class="btn btn-outline-primary">Dashboard</button>
+          <button id="modeExportBtn" type="button" class="btn btn-outline-primary">Export</button>
+        </div>
+        <div class="text-muted small d-flex align-items-center gap-3 flex-wrap">
+          <span id="answeredStatus">0 answered</span>
+        </div>
+      </div>
+
+      <section id="interviewSection" aria-label="Interview mode">
+        <div id="phaseNav" class="d-flex flex-wrap gap-2 mb-3 no-print"></div>
+
+        <div class="card mb-3 no-print">
+          <div class="card-body py-2">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+              <div>
+                <div class="fw-semibold text-primary" id="currentPhaseLabel">Phase</div>
+                <div class="small text-muted" id="phaseProgressText">0 / 0 answered in this phase</div>
+              </div>
+              <div class="w-100 w-md-50">
+                <div class="progress" role="progressbar" aria-label="Phase completion">
+                  <div id="phaseProgressBar" class="progress-bar" style="width: 0%;">0%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <article class="card question-card">
+              <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                  <h2 id="questionPrompt" class="h5 mb-2">Question</h2>
+                  <button
+                    id="toggleWhyBtn"
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary no-print"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#whyCollapse"
+                    aria-expanded="false"
+                    aria-controls="whyCollapse"
+                  >
+                    Why this question?
+                  </button>
+                </div>
+
+                <div id="whyCollapse" class="collapse mb-3">
+                  <div class="card card-body bg-light border">
+                    <p id="questionWhy" class="mb-0 small text-secondary"></p>
+                  </div>
+                </div>
+
+                <div id="validationAlert" class="alert alert-warning d-none no-print" role="alert"></div>
+
+                <div id="singleChoiceArea" class="mb-3"></div>
+
+                <div id="textAreaWrap" class="mb-3 d-none">
+                  <label for="textAnswerInput" class="form-label fw-semibold">Your answer</label>
+                  <textarea id="textAnswerInput" class="form-control" rows="5"></textarea>
+                </div>
+
+                <div id="otherTextWrap" class="mb-3 d-none">
+                  <label for="otherTextInput" class="form-label fw-semibold">Please add detail</label>
+                  <textarea id="otherTextInput" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label for="questionNoteInput" class="form-label fw-semibold">Consultant Note (Optional)</label>
+                  <textarea id="questionNoteInput" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 no-print">
+                  <button id="backBtn" type="button" class="btn btn-outline-secondary">Back</button>
+                  <button id="skipBtn" type="button" class="btn btn-warning text-dark">Skip for Now</button>
+                  <button id="nextNoAnswerBtn" type="button" class="btn btn-secondary">Next</button>
+                  <button id="nextBtn" type="button" class="btn btn-primary">Save & Next</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="accordion sidebar-accordion mb-3" id="interviewSidebarAccordion">
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="sidebarFlagsHeading">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#sidebarFlagsCollapse"
+                    aria-expanded="false"
+                    aria-controls="sidebarFlagsCollapse"
+                  >
+                    <span class="d-flex align-items-center justify-content-between w-100 me-2">
+                      <span>Flags & Constraints</span>
+                      <span id="flagCountBadge" class="badge text-bg-secondary">0</span>
+                    </span>
+                  </button>
+                </h2>
+                <div
+                  id="sidebarFlagsCollapse"
+                  class="accordion-collapse collapse"
+                  aria-labelledby="sidebarFlagsHeading"
+                  data-bs-parent="#interviewSidebarAccordion"
+                >
+                  <div id="flagsContainer" class="accordion-body"></div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="sidebarUnknownsHeading">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#sidebarUnknownsCollapse"
+                    aria-expanded="false"
+                    aria-controls="sidebarUnknownsCollapse"
+                  >
+                    <span class="d-flex align-items-center justify-content-between w-100 me-2">
+                      <span>Open Unknowns</span>
+                      <span id="unknownCountBadge" class="badge text-bg-secondary">0</span>
+                    </span>
+                  </button>
+                </h2>
+                <div
+                  id="sidebarUnknownsCollapse"
+                  class="accordion-collapse collapse"
+                  aria-labelledby="sidebarUnknownsHeading"
+                  data-bs-parent="#interviewSidebarAccordion"
+                >
+                  <div id="unknownsContainer" class="accordion-body"></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="card sidebar-card">
+              <div class="card-header bg-light fw-semibold">Suggested Next Probes</div>
+              <div id="probeContainer" class="card-body"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboardSection" class="d-none" aria-label="Dashboard mode">
+        <div class="row g-3 mb-3">
+          <div class="col-md-3">
+            <div class="card summary-stat h-100">
+              <div class="card-body">
+                <p class="text-muted small mb-1">Answered Questions</p>
+                <p id="dashAnsweredValue" class="display-6 mb-0">0</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card summary-stat h-100">
+              <div class="card-body">
+                <p class="text-muted small mb-1">Critical Flags</p>
+                <p id="dashCriticalValue" class="display-6 text-danger mb-0">0</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card summary-stat h-100">
+              <div class="card-body">
+                <p class="text-muted small mb-1">Warning Flags</p>
+                <p id="dashWarningValue" class="display-6 text-warning-emphasis mb-0">0</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card summary-stat h-100">
+              <div class="card-body">
+                <p class="text-muted small mb-1">Open Unknowns</p>
+                <p id="dashUnknownValue" class="display-6 text-secondary mb-0">0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header fw-semibold">Most Likely Systemic Constraints</div>
+          <div id="systemicConstraints" class="card-body"></div>
+        </div>
+
+        <div class="accordion" id="phaseAccordion"></div>
+      </section>
+
+      <section id="exportSection" class="d-none" aria-label="Export mode">
+        <div class="card mb-3 no-print">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Export & Portability</h2>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <button id="downloadJsonBtn" type="button" class="btn btn-primary">Download JSON</button>
+              <button id="importJsonBtn" type="button" class="btn btn-outline-primary">Import JSON</button>
+              <button id="printSummaryBtn" type="button" class="btn btn-outline-secondary">Print Summary</button>
+              <button id="copyPromptBtn" type="button" class="btn btn-outline-secondary">Copy AI Prompt</button>
+              <input id="importJsonInput" type="file" class="d-none" accept="application/json">
+            </div>
+            <p class="text-muted mb-0">
+              Exports include profile, responses, flags, uncertainties, and suggested probes.
+              No external services are required.
+            </p>
+          </div>
+        </div>
+
+        <div class="card mb-3 print-card">
+          <div class="card-header fw-semibold">Summary Preview</div>
+          <div id="exportSummaryPreview" class="card-body"></div>
+        </div>
+
+        <div class="card no-print">
+          <div class="card-header fw-semibold">Structured Export Payload</div>
+          <pre id="exportJsonPreview" class="pre-export m-0 p-3"></pre>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal fade" id="newEngagementModal" tabindex="-1" aria-labelledby="newEngagementModalTitle" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="newEngagementModalTitle" class="modal-title fs-5">Create New Engagement</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <label for="newEngagementNameInput" class="form-label">Engagement name</label>
+            <input id="newEngagementNameInput" type="text" class="form-control" maxlength="120" placeholder="Example: ACME Q2 SDLC Forensics">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button id="createEngagementConfirmBtn" type="button" class="btn btn-primary">Create</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="appAlertModal" tabindex="-1" aria-labelledby="appAlertModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="appAlertModalTitle" class="modal-title fs-5">Notice</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div id="appAlertModalBody" class="modal-body"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="appConfirmModal" tabindex="-1" aria-labelledby="appConfirmModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="appConfirmModalTitle" class="modal-title fs-5">Please Confirm</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div id="appConfirmModalBody" class="modal-body"></div>
+          <div class="modal-footer">
+            <button id="appConfirmCancelBtn" type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button id="appConfirmOkBtn" type="button" class="btn btn-primary">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="position-fixed bottom-0 end-0 p-3 no-print" style="z-index: 1100;">
+      <div id="saveToast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" aria-atomic="true">
+        <div class="d-flex">
+          <div id="saveToastText" class="toast-body">Saved.</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="save-status-dock no-print">
+      <span id="saveStatus">Not saved yet</span>
+    </div>
+
+    <div id="ariaLiveRegion" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      const STORAGE_KEY = "sdlcDiagnosticState:v2";
+      const STORAGE_BACKUP_KEY = "sdlcDiagnosticState:v2:backup";
+
+      const PHASES = [
+        { id: "profile", label: "Company Profile" },
+        { id: "intake", label: "Intake" },
+        { id: "planning", label: "Planning" },
+        { id: "development", label: "Development" },
+        { id: "testing", label: "Testing" },
+        { id: "release", label: "Release" },
+        { id: "installation", label: "Installation", requiresProfile: { buildsHardware: ["yes", "partial"] } },
+        { id: "support", label: "Support" },
+        { id: "cross", label: "Cross-Cutting" }
+      ];
+
+      const OPTIONS = {
+        unknown: {
+          value: "dont_know",
+          label: "I do not know yet",
+          severity: "warning",
+          flag: "Critical information is unknown. Confirm this with a role owner before final conclusions.",
+          probe: "Who owns this process, and what objective evidence can validate the answer?"
+        }
+      };
+
+      const QUESTIONS = [
+        {
+          id: "profile_industry",
+          phase: "profile",
+          order: 10,
+          kind: "text",
+          prompt: "What industry and product context are you evaluating?",
+          why: "Context changes failure modes. A medical device team has different SDLC constraints than a consumer SaaS team.",
+          placeholder: "Example: Industrial safety hardware with companion web portal"
+        },
+        {
+          id: "profile_builds_hardware",
+          phase: "profile",
+          order: 20,
+          kind: "single",
+          prompt: "Does this company design or build hardware in-house?",
+          why: "Hardware involvement changes planning, testing, release, and installation risk.",
+          profileField: "buildsHardware",
+          options: [
+            { value: "yes", label: "Yes, hardware is developed in-house" },
+            { value: "no", label: "No, software only / hardware external" },
+            { value: "partial", label: "Partially (some integration or customization)" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_software_ownership",
+          phase: "profile",
+          order: 30,
+          kind: "single",
+          prompt: "How much of the production software is built by internal teams?",
+          why: "Ownership affects traceability, control over quality, and speed of change.",
+          profileField: "softwareOwnership",
+          options: [
+            { value: "mostly_internal", label: "Mostly internal ownership" },
+            { value: "mixed", label: "Mixed internal and external ownership", severity: "warning", flag: "Shared ownership can blur accountability in defects and delivery decisions.", probe: "Where does accountability transfer between internal and external teams?" },
+            { value: "mostly_external", label: "Mostly external ownership", severity: "warning", flag: "Limited internal ownership can reduce visibility into SDLC bottlenecks.", probe: "What artifacts from external teams are available for traceability?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_offshore_scope",
+          phase: "profile",
+          order: 40,
+          kind: "single",
+          prompt: "How much development or delivery work is performed by offshore or external teams?",
+          why: "Offshore distribution often introduces handoff latency and requirement translation risk.",
+          profileField: "offshoreScope",
+          options: [
+            { value: "none", label: "None" },
+            { value: "limited", label: "Limited scope (specific components)" },
+            { value: "core", label: "Core delivery depends on offshore teams", severity: "warning", flag: "Core delivery dependency on offshore teams increases coordination and clarity demands.", probe: "How are requirement questions resolved across time zones and ownership boundaries?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_offshore_functions",
+          phase: "profile",
+          order: 50,
+          kind: "single",
+          prompt: "Which work areas are primarily offshore?",
+          why: "The risk profile changes if offshore work is marketing-only versus core product engineering.",
+          requiresProfile: { offshoreScope: ["limited", "core"] },
+          profileField: "offshoreFunctions",
+          options: [
+            { value: "marketing_web", label: "Mostly marketing / web content" },
+            { value: "product_dev", label: "Core product development", severity: "warning", flag: "Core product work offshore requires strong definition and acceptance controls.", probe: "What quality gates verify offshore deliverables before integration?" },
+            { value: "qa_release", label: "Testing / release operations", severity: "warning", flag: "Distributed QA/release ownership can hide accountability gaps.", probe: "Who has final release authority when offshore QA signals readiness?" },
+            { value: "mixed", label: "Mixed across several functions", severity: "warning", flag: "Broadly distributed offshore scope can obscure bottlenecks without explicit handoff metrics.", probe: "Which handoff queue has the longest delay today?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_pm_function",
+          phase: "profile",
+          order: 60,
+          kind: "single",
+          prompt: "Is there a dedicated project/program management function?",
+          why: "If PM is absent or weak, prioritization and dependency management may become implicit and unstable.",
+          profileField: "pmFunction",
+          options: [
+            { value: "yes", label: "Yes, dedicated PM/PMO exists" },
+            { value: "mixed", label: "Partial / inconsistent PM coverage", severity: "warning", flag: "Inconsistent PM coverage often creates uneven planning quality across teams.", probe: "Which teams operate without active planning ownership?" },
+            { value: "no", label: "No dedicated PM function", severity: "warning", flag: "No PM function can leave prioritization and sequencing unmanaged.", probe: "Who currently resolves priority conflicts across teams?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_tool_access",
+          phase: "profile",
+          order: 70,
+          kind: "single",
+          prompt: "What level of tooling access is available for this diagnostic?",
+          why: "The tool must work with little information. Access level determines evidence confidence and next probes.",
+          profileField: "toolAccess",
+          options: [
+            { value: "live", label: "Live tool access (Jira/Azure DevOps/etc.)" },
+            { value: "export_only", label: "Exports only (CSV/PDF/snapshots)" },
+            { value: "interviews_only", label: "Interviews and docs only", severity: "warning", flag: "Limited system evidence increases reliance on interview triangulation.", probe: "Which artifact can provide objective validation for interview claims?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_dev_team_size",
+          phase: "profile",
+          order: 80,
+          kind: "single",
+          prompt: "Roughly how many people are in delivery roles (dev/qa/release/support engineering)?",
+          why: "Capacity constraints are central to over-assignment and stall analysis.",
+          profileField: "deliveryTeamSize",
+          options: [
+            { value: "1_5", label: "1-5" },
+            { value: "6_15", label: "6-15" },
+            { value: "16_40", label: "16-40" },
+            { value: "40_plus", label: "40+" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_release_cadence",
+          phase: "profile",
+          order: 90,
+          kind: "single",
+          prompt: "What is the typical release cadence for software updates?",
+          why: "Cadence pressure exposes weaknesses in planning, testing, and deployment.",
+          profileField: "releaseCadence",
+          options: [
+            { value: "multiple_weekly", label: "Multiple times per week" },
+            { value: "weekly_biweekly", label: "Weekly / biweekly" },
+            { value: "monthly", label: "Monthly" },
+            { value: "quarterly_or_more", label: "Quarterly or less", severity: "warning", flag: "Low release cadence can hide long cycle times and integration pain.", probe: "What blocks more frequent releases today?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "profile_engagement_goal",
+          phase: "profile",
+          order: 100,
+          kind: "text",
+          prompt: "What is the primary diagnostic objective for this engagement?",
+          why: "Explicit objective keeps analysis focused and avoids collecting irrelevant data.",
+          placeholder: "Example: identify why releases slip and support incidents keep rising"
+        },
+
+        {
+          id: "intake_entry_channel",
+          phase: "intake",
+          order: 110,
+          kind: "single",
+          prompt: "How does work usually enter the development pipeline?",
+          why: "Entry path quality predicts definition stability and traceability downstream.",
+          options: [
+            { value: "single_ticket_system", label: "Single structured ticket system" },
+            { value: "hybrid", label: "Hybrid (tickets + meetings/email)", severity: "warning", flag: "Multiple intake channels can fragment source-of-truth and delay clarification.", probe: "Where do requests get reconciled into one authoritative backlog?" },
+            { value: "mostly_verbal", label: "Mostly verbal or meeting-driven", severity: "critical", flag: "Work intake is informal; definitions are likely unstable.", probe: "How often does work begin before requirements are captured?" },
+            { value: "email_chat", label: "Email/chat dominated intake", severity: "critical", flag: "Unstructured intake through chat/email increases loss, ambiguity, and rework.", probe: "What percentage of incoming requests never become visible backlog items?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_capture_delay",
+          phase: "intake",
+          order: 120,
+          kind: "single",
+          prompt: "When intake starts in meetings/chat, how quickly is it captured into a trackable artifact?",
+          why: "Capture latency often becomes hidden queue time that nobody reports.",
+          requiresAnswer: [{ questionId: "intake_entry_channel", values: ["hybrid", "mostly_verbal", "email_chat"] }],
+          options: [
+            { value: "same_day", label: "Same day" },
+            { value: "within_week", label: "Within a few days" },
+            { value: "often_not_captured", label: "Often not captured consistently", severity: "critical", flag: "Delayed capture creates invisible WIP and forgotten commitments.", probe: "Which role is accountable for same-day conversion to backlog artifacts?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_definition_ready",
+          phase: "intake",
+          order: 130,
+          kind: "single",
+          prompt: "Is there a shared definition of ready before work starts?",
+          why: "Without definition-of-ready, execution starts on assumptions, not validated scope.",
+          options: [
+            { value: "formal", label: "Yes, formal and enforced" },
+            { value: "informal", label: "Informal / team-specific", severity: "warning", flag: "Definition of ready varies by team; quality of intake is inconsistent.", probe: "What fields or checks are mandatory across all teams?" },
+            { value: "none", label: "No shared definition of ready", severity: "critical", flag: "Work enters development without stable definition.", probe: "What is the most frequent missing input when developers start work?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_missing_info_rate",
+          phase: "intake",
+          order: 140,
+          kind: "single",
+          prompt: "How often do developers begin work with missing critical information?",
+          why: "This is a leading indicator of rework, context switching, and slip risk.",
+          options: [
+            { value: "rare", label: "Rarely" },
+            { value: "sometimes", label: "Sometimes", severity: "warning", flag: "Frequent information gaps indicate intake quality drift.", probe: "What information is most frequently missing at start?" },
+            { value: "often", label: "Often", severity: "critical", flag: "Developers frequently start without what they need, driving rework and delays.", probe: "Does work pause until gaps are resolved or proceed with assumptions?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_acceptance_criteria",
+          phase: "intake",
+          order: 150,
+          kind: "single",
+          prompt: "Are acceptance criteria defined before development starts?",
+          why: "Clear acceptance criteria tie planning, development, testing, and release together.",
+          options: [
+            { value: "usually_yes", label: "Usually yes" },
+            { value: "inconsistent", label: "Inconsistent by team or work type", severity: "warning", flag: "Inconsistent acceptance criteria weakens test planning and completion decisions.", probe: "Which work types skip acceptance criteria most often?" },
+            { value: "usually_no", label: "Usually no", severity: "critical", flag: "No pre-defined acceptance criteria creates subjective completion and test ambiguity.", probe: "Who decides work is done when criteria are missing?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_change_frequency",
+          phase: "intake",
+          order: 160,
+          kind: "single",
+          prompt: "How often do priorities or definitions change after development begins?",
+          why: "Unmanaged mid-stream change is a major source of schedule unreliability.",
+          options: [
+            { value: "rare", label: "Rarely" },
+            { value: "monthly", label: "Occasionally (monthly)" },
+            { value: "weekly", label: "Frequently (weekly)", severity: "warning", flag: "Frequent mid-stream change increases context switching and queue churn.", probe: "How are in-flight plans adjusted when changes arrive?" },
+            { value: "daily", label: "Very frequently (daily)", severity: "critical", flag: "Constant mid-stream change likely invalidates planning and commitments.", probe: "What percentage of planned work is abandoned or deferred each cycle?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_replanning_discipline",
+          phase: "intake",
+          order: 170,
+          kind: "single",
+          prompt: "When priorities shift, is there explicit replanning of capacity and scope?",
+          why: "Change without replanning is hidden over-assignment.",
+          requiresAnswer: [{ questionId: "intake_change_frequency", values: ["weekly", "daily"] }],
+          options: [
+            { value: "yes", label: "Yes, explicit replanning happens" },
+            { value: "partial", label: "Partial replanning", severity: "warning", flag: "Partial replanning leaves teams carrying obsolete commitments.", probe: "Who owns final tradeoff decisions when scope changes?" },
+            { value: "no", label: "No, teams absorb changes", severity: "critical", flag: "Prioritization changes occur without capacity replanning.", probe: "Which commitments are silently dropped when new priority work arrives?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_traceability",
+          phase: "intake",
+          order: 180,
+          kind: "single",
+          prompt: "Can work be traced from request to development, testing, and release?",
+          why: "Traceability is required to diagnose stalls, bottlenecks, and quality leakage.",
+          options: [
+            { value: "end_to_end", label: "Yes, end-to-end traceability exists" },
+            { value: "partial", label: "Partial traceability", severity: "warning", flag: "Partial traceability makes root-cause analysis slower and less reliable.", probe: "Where does traceability break today (intake, test, release, install)?" },
+            { value: "none", label: "No consistent traceability", severity: "critical", flag: "No end-to-end traceability across SDLC phases.", probe: "What minimum linkage fields could be introduced quickly?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "intake_priority_owner",
+          phase: "intake",
+          order: 190,
+          kind: "single",
+          prompt: "Who has clear authority to resolve priority conflicts?",
+          why: "Ambiguous decision ownership creates stalls and political escalation.",
+          options: [
+            { value: "clear_owner", label: "Clear single owner / governance body" },
+            { value: "multiple", label: "Multiple owners depending on context", severity: "warning", flag: "Multiple priority owners can produce conflicting signals to teams.", probe: "What happens when two leaders prioritize conflicting work?" },
+            { value: "unclear", label: "Unclear / ad hoc", severity: "critical", flag: "Priority conflict resolution is unclear, likely creating hidden queue delay.", probe: "What recent work was delayed because nobody could make the final call?" },
+            OPTIONS.unknown
+          ]
+        },
+
+        {
+          id: "planning_capacity_method",
+          phase: "planning",
+          order: 210,
+          kind: "single",
+          prompt: "How is delivery capacity planned?",
+          why: "Capacity planning quality is the fastest way to detect systemic over-assignment.",
+          options: [
+            { value: "quantified", label: "Quantified with historical throughput/capacity data" },
+            { value: "experience_based", label: "Mostly experience-based", severity: "warning", flag: "Experience-based capacity planning can miss structural load.", probe: "Which metric, if any, is used to validate planned capacity against reality?" },
+            { value: "minimal", label: "Minimal or no explicit capacity planning", severity: "critical", flag: "Work planning is not grounded in demonstrated capacity.", probe: "How often do teams commit to more than they complete?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "planning_wip_limits",
+          phase: "planning",
+          order: 220,
+          kind: "single",
+          prompt: "Are there explicit WIP limits at team or system level?",
+          why: "Lack of WIP control is a common root cause of stalled flow.",
+          options: [
+            { value: "enforced", label: "Yes, explicit and enforced" },
+            { value: "advisory", label: "Advisory only", severity: "warning", flag: "Advisory WIP limits often fail during escalation pressure.", probe: "What happens when teams exceed WIP thresholds?" },
+            { value: "none", label: "No WIP limits", severity: "critical", flag: "WIP exceeds sustainable capacity with no control mechanism.", probe: "Which queue currently has the oldest average item age?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "planning_over_assignment",
+          phase: "planning",
+          order: 230,
+          kind: "single",
+          prompt: "How often are teams assigned more work than they can finish?",
+          why: "Chronic over-assignment creates stale WIP and erodes forecast credibility.",
+          options: [
+            { value: "rare", label: "Rarely" },
+            { value: "sometimes", label: "Sometimes", severity: "warning", flag: "Periodic over-assignment suggests weak demand/capacity balancing.", probe: "Which work categories are most often over-assigned?" },
+            { value: "frequent", label: "Frequently", severity: "critical", flag: "Frequent over-assignment indicates systemic capacity overload.", probe: "What percentage of sprint/iteration commitments carry over?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "planning_dependency_management",
+          phase: "planning",
+          order: 240,
+          kind: "single",
+          prompt: "How are cross-team dependencies managed?",
+          why: "Dependency latency is one of the largest hidden sources of cycle delay.",
+          options: [
+            { value: "explicit_tracked", label: "Explicitly tracked with owners/dates" },
+            { value: "partially_tracked", label: "Partially tracked", severity: "warning", flag: "Partial dependency tracking can hide critical blockers until late stages.", probe: "Which dependency type causes the most schedule impact?" },
+            { value: "informal", label: "Mostly informal communication", severity: "critical", flag: "Dependencies are managed informally, increasing handoff and blocker risk.", probe: "Where is dependency status visible to all teams?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "planning_estimate_accuracy",
+          phase: "planning",
+          order: 250,
+          kind: "single",
+          prompt: "How reliable are delivery estimates against actual completion?",
+          why: "Estimate error signals either definition instability or capacity mismatch.",
+          options: [
+            { value: "mostly_reliable", label: "Mostly reliable" },
+            { value: "mixed", label: "Mixed reliability", severity: "warning", flag: "Estimate reliability is inconsistent; planning confidence should be tempered.", probe: "Which stage introduces the largest estimate variance?" },
+            { value: "often_unreliable", label: "Often unreliable", severity: "critical", flag: "Estimate reliability is low, reducing confidence in commitments.", probe: "Is variance driven by scope churn, dependency delay, or capacity overcommit?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "planning_unplanned_work",
+          phase: "planning",
+          order: 260,
+          kind: "single",
+          prompt: "How much unplanned work typically enters each cycle?",
+          why: "High unplanned load erodes strategic delivery and masks chronic support/process issues.",
+          options: [
+            { value: "low", label: "Low (<15%)" },
+            { value: "moderate", label: "Moderate (15-30%)", severity: "warning", flag: "Moderate unplanned load can destabilize planned commitments.", probe: "Which source generates most unplanned work?" },
+            { value: "high", label: "High (>30%)", severity: "critical", flag: "High unplanned work likely undermines planning and strategic progress.", probe: "What systemic issue is generating recurring unplanned work?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "planning_staffing_sufficiency",
+          phase: "planning",
+          order: 270,
+          kind: "single",
+          prompt: "Is staffing sufficient for current delivery and support demand?",
+          why: "Staffing mismatch is a foundational constraint often misdiagnosed as process failure alone.",
+          options: [
+            { value: "sufficient", label: "Generally sufficient" },
+            { value: "tight", label: "Tight / occasionally constrained", severity: "warning", flag: "Capacity is tight; surge demand likely causes queue growth.", probe: "Which role is the most constrained right now?" },
+            { value: "insufficient", label: "Insufficient staffing", severity: "critical", flag: "Demand exceeds available staffing; sustained over-assignment is likely.", probe: "What demand is currently being delayed or dropped due to staffing limits?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "planning_program_sync",
+          phase: "planning",
+          order: 280,
+          kind: "single",
+          prompt: "Are hardware, software, and operational milestones planned in one integrated timeline?",
+          why: "Decoupled planning creates preventable integration and installation failures.",
+          options: [
+            { value: "integrated", label: "Yes, integrated plan exists" },
+            { value: "partially_integrated", label: "Partially integrated", severity: "warning", flag: "Partial integration planning may hide cross-stream coordination gaps.", probe: "Which milestone types are tracked separately today?" },
+            { value: "separate", label: "Separate planning streams", severity: "critical", flag: "Hardware/software/operations planning are decoupled.", probe: "When did a disconnect between streams last cause delivery delay?" },
+            OPTIONS.unknown
+          ]
+        },
+
+        {
+          id: "dev_code_review",
+          phase: "development",
+          order: 310,
+          kind: "single",
+          prompt: "How consistent are code review practices?",
+          why: "Inconsistent code review increases quality variability and concentrated knowledge risk.",
+          options: [
+            { value: "consistent", label: "Consistent across teams" },
+            { value: "inconsistent", label: "Inconsistent by team", severity: "warning", flag: "Code review consistency varies, reducing quality predictability.", probe: "Which teams bypass review most often and why?" },
+            { value: "minimal", label: "Minimal / often skipped", severity: "critical", flag: "Code review is frequently skipped, increasing defect and maintainability risk.", probe: "What delivery pressure drives review bypass behavior?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "dev_ci_feedback",
+          phase: "development",
+          order: 320,
+          kind: "single",
+          prompt: "How quickly do build and integration pipelines provide feedback?",
+          why: "Slow integration feedback increases merge debt and defect discovery latency.",
+          options: [
+            { value: "under_15m", label: "Under 15 minutes" },
+            { value: "15_60m", label: "15-60 minutes", severity: "warning", flag: "Pipeline feedback speed may be slowing development iteration.", probe: "Which pipeline stage contributes most to delay?" },
+            { value: "over_60m", label: "Over 60 minutes", severity: "critical", flag: "Build/integration feedback loops are too slow.", probe: "What is the oldest unresolved pipeline bottleneck?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "dev_blocker_resolution",
+          phase: "development",
+          order: 330,
+          kind: "single",
+          prompt: "When developers are blocked, how quickly are blockers resolved?",
+          why: "Blocker resolution latency directly impacts flow efficiency and morale.",
+          options: [
+            { value: "same_day", label: "Usually same day" },
+            { value: "few_days", label: "Usually a few days", severity: "warning", flag: "Blocker resolution takes multiple days, creating idle or context-switched work.", probe: "Which blocker category has the longest resolution time?" },
+            { value: "week_plus", label: "Often a week or more", severity: "critical", flag: "Blocker resolution latency is a major throughput constraint.", probe: "Where are blocked items visible and escalated?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "dev_context_switching",
+          phase: "development",
+          order: 340,
+          kind: "single",
+          prompt: "How often are developers switching between multiple priorities in the same week?",
+          why: "Excessive context switching degrades throughput and quality.",
+          options: [
+            { value: "low", label: "Low context switching" },
+            { value: "moderate", label: "Moderate switching", severity: "warning", flag: "Context switching is reducing focus and throughput.", probe: "What drives priority interrupts most often?" },
+            { value: "high", label: "High switching / daily interruptions", severity: "critical", flag: "Frequent context switching indicates unstable demand management.", probe: "What policy could protect deep work capacity?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "dev_tech_debt",
+          phase: "development",
+          order: 350,
+          kind: "single",
+          prompt: "How is technical debt tracked and addressed?",
+          why: "Untracked debt compounds cycle time and defect risk over time.",
+          options: [
+            { value: "tracked_planned", label: "Tracked and planned regularly" },
+            { value: "tracked_informal", label: "Noted but not systematically prioritized", severity: "warning", flag: "Technical debt is visible but not structurally managed.", probe: "What debt categories are repeatedly deferred?" },
+            { value: "not_tracked", label: "Not tracked", severity: "critical", flag: "Technical debt is untracked and likely compounding.", probe: "Which recurring incidents are debt symptoms rather than one-off bugs?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "dev_knowledge_silos",
+          phase: "development",
+          order: 360,
+          kind: "single",
+          prompt: "Are there critical components understood by only one or two people?",
+          why: "Knowledge concentration creates delivery fragility and support escalation risk.",
+          options: [
+            { value: "low_risk", label: "Low concentration risk" },
+            { value: "moderate_risk", label: "Some concentration exists", severity: "warning", flag: "Knowledge concentration exists in critical areas.", probe: "Which components have fewer than two confident maintainers?" },
+            { value: "high_risk", label: "High concentration / key-person dependence", severity: "critical", flag: "Critical delivery knowledge is concentrated in too few people.", probe: "What immediate cross-training or documentation would reduce bus-factor risk?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "dev_offshore_handoffs",
+          phase: "development",
+          order: 370,
+          kind: "single",
+          prompt: "How reliable are handoffs between local and offshore development teams?",
+          why: "Handoff quality determines latency and rework in distributed delivery.",
+          requiresProfile: { offshoreScope: ["limited", "core"] },
+          options: [
+            { value: "reliable", label: "Reliable with clear handoff criteria" },
+            { value: "variable", label: "Variable reliability", severity: "warning", flag: "Offshore handoff quality is inconsistent, likely driving rework.", probe: "What information is most often missing at handoff?" },
+            { value: "frequent_rework", label: "Frequent clarification and rework cycles", severity: "critical", flag: "Offshore handoffs are causing definition latency and rework.", probe: "How long do clarifications typically take across time zones?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "dev_definition_done",
+          phase: "development",
+          order: 380,
+          kind: "single",
+          prompt: "Is there a shared definition of done that includes quality and integration checks?",
+          why: "Definition of done links development completion to test/release readiness.",
+          options: [
+            { value: "formal_enforced", label: "Yes, formal and enforced" },
+            { value: "informal", label: "Informal / inconsistent", severity: "warning", flag: "Definition of done is not applied consistently.", probe: "Which quality checks are skipped most often under schedule pressure?" },
+            { value: "none", label: "No shared definition", severity: "critical", flag: "No shared definition of done leads to ambiguous completion and downstream churn.", probe: "Who determines completion when standards are absent?" },
+            OPTIONS.unknown
+          ]
+        },
+
+        {
+          id: "test_shift_left",
+          phase: "testing",
+          order: 410,
+          kind: "single",
+          prompt: "When does testing primarily occur?",
+          why: "Testing timing determines whether defects are found early enough to change outcomes.",
+          options: [
+            { value: "throughout", label: "Throughout development (shift-left)" },
+            { value: "mixed", label: "Mixed timing", severity: "warning", flag: "Testing timing is inconsistent, weakening feedback loops.", probe: "Which defect classes are still discovered only at the end?" },
+            { value: "late_phase", label: "Mostly near end of cycle", severity: "critical", flag: "Testing is reactive and downstream.", probe: "How often are release dates impacted by late-discovered defects?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "test_automation",
+          phase: "testing",
+          order: 420,
+          kind: "single",
+          prompt: "How strong is automated test coverage for critical workflows?",
+          why: "Low automation on critical paths increases regression risk and slows release confidence.",
+          options: [
+            { value: "high", label: "High coverage on critical paths" },
+            { value: "moderate", label: "Moderate / uneven coverage", severity: "warning", flag: "Automation coverage is uneven; critical paths may be under-protected.", probe: "Which critical workflows still rely on manual-only testing?" },
+            { value: "low", label: "Low coverage", severity: "critical", flag: "Critical workflows lack sufficient automated coverage.", probe: "What prevented automation investment in these areas?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "test_environment_availability",
+          phase: "testing",
+          order: 430,
+          kind: "single",
+          prompt: "How often are testing environments unavailable or unstable?",
+          why: "Environment reliability is a common hidden bottleneck in test throughput.",
+          options: [
+            { value: "rare", label: "Rarely unavailable" },
+            { value: "occasional", label: "Occasional issues", severity: "warning", flag: "Environment instability occasionally constrains testing flow.", probe: "Which environment dependency fails most often?" },
+            { value: "frequent", label: "Frequent instability/outages", severity: "critical", flag: "Environment availability is constraining testing throughput.", probe: "What is average wait time to get a stable test environment?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "test_data_management",
+          phase: "testing",
+          order: 440,
+          kind: "single",
+          prompt: "Is representative test data available when needed?",
+          why: "Missing or stale test data causes false confidence and delayed defect discovery.",
+          options: [
+            { value: "yes", label: "Yes, reliably available" },
+            { value: "inconsistent", label: "Inconsistent availability", severity: "warning", flag: "Inconsistent test data may reduce test validity.", probe: "Which scenarios are skipped due to missing data?" },
+            { value: "often_missing", label: "Often missing or stale", severity: "critical", flag: "Poor test data availability undermines quality confidence.", probe: "Who owns test data refresh and readiness?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "test_defect_cycle_time",
+          phase: "testing",
+          order: 450,
+          kind: "single",
+          prompt: "How quickly are high-severity defects triaged and resolved?",
+          why: "Defect cycle time indicates quality responsiveness and team coordination health.",
+          options: [
+            { value: "within_day", label: "Within one day" },
+            { value: "few_days", label: "A few days", severity: "warning", flag: "High-severity defect resolution takes multiple days.", probe: "Where does triage-to-fix time accumulate most?" },
+            { value: "week_plus", label: "A week or more", severity: "critical", flag: "Defect feedback loops are too slow to inform active delivery.", probe: "What blocks faster triage and resolution of severe issues?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "test_hw_sw_integration",
+          phase: "testing",
+          order: 460,
+          kind: "single",
+          prompt: "Are hardware-software integration tests executed before release decisions?",
+          why: "For hardware-integrated products, late integration testing drives expensive downstream failures.",
+          requiresProfile: { buildsHardware: ["yes", "partial"] },
+          options: [
+            { value: "yes_routine", label: "Yes, routinely before release" },
+            { value: "sometimes", label: "Sometimes, depending on schedule", severity: "warning", flag: "Hardware-software integration testing is not consistently performed pre-release.", probe: "What criteria allow skipping integration tests?" },
+            { value: "rarely", label: "Rarely / mostly post-release", severity: "critical", flag: "Integration risk is deferred beyond release decisions.", probe: "What field failures have occurred due to late integration verification?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "test_quality_ownership",
+          phase: "testing",
+          order: 470,
+          kind: "single",
+          prompt: "Who ultimately owns release quality decisions?",
+          why: "Ambiguous quality ownership creates weak go/no-go accountability.",
+          options: [
+            { value: "clear_owner", label: "Clear owner with authority" },
+            { value: "shared_ambiguous", label: "Shared ownership with occasional ambiguity", severity: "warning", flag: "Quality ownership is partially ambiguous across teams.", probe: "When quality and schedule conflict, who has final authority?" },
+            { value: "unclear", label: "Unclear ownership", severity: "critical", flag: "Quality decision ownership is unclear.", probe: "Document the explicit go/no-go decision owner for each release." },
+            OPTIONS.unknown
+          ]
+        },
+
+        {
+          id: "release_readiness",
+          phase: "release",
+          order: 510,
+          kind: "single",
+          prompt: "Are release readiness criteria explicit and consistently used?",
+          why: "Without explicit readiness criteria, release decisions become subjective and volatile.",
+          options: [
+            { value: "explicit_enforced", label: "Yes, explicit and enforced" },
+            { value: "exists_not_enforced", label: "Defined but inconsistently enforced", severity: "warning", flag: "Release criteria exist but are not consistently applied.", probe: "What pressure causes criteria to be waived?" },
+            { value: "not_defined", label: "Not clearly defined", severity: "critical", flag: "Release readiness criteria are undefined or ignored.", probe: "What minimum release checklist would prevent avoidable risk?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "release_automation",
+          phase: "release",
+          order: 520,
+          kind: "single",
+          prompt: "How automated is deployment and release orchestration?",
+          why: "Manual release steps are a major source of delay and deployment defects.",
+          options: [
+            { value: "highly_automated", label: "Highly automated" },
+            { value: "partial", label: "Partially automated", severity: "warning", flag: "Partial release automation leaves room for manual variance.", probe: "Which remaining manual step causes the most release friction?" },
+            { value: "mostly_manual", label: "Mostly manual", severity: "critical", flag: "Deployment procedures are manual and error-prone.", probe: "Which manual step has caused incidents or delays recently?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "release_rollback",
+          phase: "release",
+          order: 530,
+          kind: "single",
+          prompt: "Is rollback strategy tested and ready before release?",
+          why: "Unproven rollback readiness turns incidents into outages.",
+          options: [
+            { value: "tested_ready", label: "Tested rollback exists" },
+            { value: "documented_not_tested", label: "Documented but rarely tested", severity: "warning", flag: "Rollback strategy exists but is not routinely validated.", probe: "When was rollback last tested under realistic conditions?" },
+            { value: "no_clear_rollback", label: "No clear rollback capability", severity: "critical", flag: "Rollback readiness is insufficient for safe release operations.", probe: "What is the worst-case recovery path if a release fails?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "release_approval_queue",
+          phase: "release",
+          order: 540,
+          kind: "single",
+          prompt: "Do release approvals create queueing delays?",
+          why: "Approval bottlenecks are classic hidden release constraints.",
+          options: [
+            { value: "minimal_delay", label: "Minimal delay" },
+            { value: "occasional_delay", label: "Occasional delays", severity: "warning", flag: "Approval queue occasionally delays release flow.", probe: "Which approval gate has the longest average wait?" },
+            { value: "frequent_delay", label: "Frequent delays", severity: "critical", flag: "Approval bottlenecks are stalling release throughput.", probe: "Can low-risk changes follow a lighter approval path?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "release_hotfix_rate",
+          phase: "release",
+          order: 550,
+          kind: "single",
+          prompt: "How often are urgent post-release hotfixes required?",
+          why: "Hotfix frequency is a direct signal of quality and release control stability.",
+          options: [
+            { value: "rare", label: "Rarely" },
+            { value: "occasional", label: "Occasionally", severity: "warning", flag: "Recurring hotfixes may indicate weak pre-release quality controls.", probe: "Which defect classes most often trigger hotfixes?" },
+            { value: "frequent", label: "Frequently", severity: "critical", flag: "Frequent hotfixes signal unstable release quality.", probe: "What pre-release checks are consistently bypassed before hotfix incidents?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "release_change_windows",
+          phase: "release",
+          order: 560,
+          kind: "single",
+          prompt: "How restrictive are production change windows?",
+          why: "Window constraints can amplify queue buildup and batching risk.",
+          options: [
+            { value: "flexible", label: "Flexible, low scheduling friction" },
+            { value: "moderate", label: "Moderately restrictive", severity: "warning", flag: "Change windows add moderate scheduling friction to releases.", probe: "How long do completed changes wait for available windows?" },
+            { value: "highly_restrictive", label: "Highly restrictive", severity: "warning", flag: "Highly restrictive change windows encourage large risky batches.", probe: "What is average batch size per deployment under window constraints?" },
+            OPTIONS.unknown
+          ]
+        },
+
+        {
+          id: "install_playbook",
+          phase: "installation",
+          order: 610,
+          kind: "single",
+          prompt: "Are installation procedures standardized and version-controlled?",
+          why: "In hardware-linked delivery, installation variability creates direct field risk.",
+          requiresProfile: { buildsHardware: ["yes", "partial"] },
+          options: [
+            { value: "standardized", label: "Standardized and version-controlled" },
+            { value: "partially_standardized", label: "Partially standardized", severity: "warning", flag: "Installation procedures vary across teams/sites.", probe: "Which installation steps differ most across regions or teams?" },
+            { value: "mostly_ad_hoc", label: "Mostly ad hoc", severity: "critical", flag: "Installation process is inconsistent and operationally risky.", probe: "Where are installation failures currently logged and analyzed?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "install_version_alignment",
+          phase: "installation",
+          order: 620,
+          kind: "single",
+          prompt: "How reliably are hardware and software versions aligned during install?",
+          why: "Version mismatch is a major root cause of field defects and support load.",
+          requiresProfile: { buildsHardware: ["yes", "partial"] },
+          options: [
+            { value: "reliably_aligned", label: "Reliably aligned with checks" },
+            { value: "occasionally_mismatch", label: "Occasional mismatch events", severity: "warning", flag: "Hardware/software version mismatches occasionally occur in field installs.", probe: "What pre-install checks catch mismatches before activation?" },
+            { value: "frequent_mismatch", label: "Frequent mismatch issues", severity: "critical", flag: "Frequent version alignment failures indicate weak release-install integration.", probe: "Where in the install pipeline is version compatibility validated?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "install_remote_update",
+          phase: "installation",
+          order: 630,
+          kind: "single",
+          prompt: "Can production systems be updated remotely with controlled rollout?",
+          why: "Remote update capability can reduce field effort and incident recovery time when managed safely.",
+          requiresProfile: { buildsHardware: ["yes", "partial"] },
+          options: [
+            { value: "yes_controlled", label: "Yes, controlled rollout exists" },
+            { value: "limited", label: "Limited remote update capability", severity: "warning", flag: "Limited remote update capability may increase install lag and support burden.", probe: "Which system segments still require manual field intervention?" },
+            { value: "no", label: "No remote update path", severity: "warning", flag: "No remote update path increases field dependency and recovery latency.", probe: "What is average time-to-fix when field updates are required?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "install_feedback_to_dev",
+          phase: "installation",
+          order: 640,
+          kind: "single",
+          prompt: "How effectively do installation issues feed back into planning and development?",
+          why: "Without closed-loop feedback, field failures repeat and consume capacity.",
+          requiresProfile: { buildsHardware: ["yes", "partial"] },
+          options: [
+            { value: "closed_loop", label: "Closed loop with tracked action items" },
+            { value: "informal_loop", label: "Informal feedback loop", severity: "warning", flag: "Installation feedback is captured inconsistently.", probe: "How are recurring install issues prioritized against new feature work?" },
+            { value: "weak_loop", label: "Weak or missing feedback loop", severity: "critical", flag: "Installation lessons are not reliably feeding development planning.", probe: "What mechanism ensures repeat install failures trigger structural fixes?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "install_site_variability",
+          phase: "installation",
+          order: 650,
+          kind: "single",
+          prompt: "How much do customer site differences disrupt installation timelines?",
+          why: "Site variability can become a hidden queue and support amplifier.",
+          requiresProfile: { buildsHardware: ["yes", "partial"] },
+          options: [
+            { value: "low", label: "Low disruption" },
+            { value: "medium", label: "Moderate disruption", severity: "warning", flag: "Site variability moderately affects installation predictability.", probe: "Which site factors drive delay most often?" },
+            { value: "high", label: "High disruption", severity: "critical", flag: "Site variability is a major installation and schedule risk.", probe: "Are site readiness checks performed before scheduling install work?" },
+            OPTIONS.unknown
+          ]
+        },
+
+        {
+          id: "support_intake_structure",
+          phase: "support",
+          order: 710,
+          kind: "single",
+          prompt: "How structured is support issue intake and triage?",
+          why: "Support intake quality determines whether issue demand is visible and manageable.",
+          options: [
+            { value: "structured", label: "Structured with triage workflow" },
+            { value: "mixed", label: "Mixed structure", severity: "warning", flag: "Support intake structure is inconsistent across channels.", probe: "Which issue channels bypass triage workflow?" },
+            { value: "ad_hoc", label: "Mostly ad hoc", severity: "critical", flag: "Support issue intake is ad hoc, likely obscuring demand and root causes.", probe: "Where are support issues currently visible and prioritized?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "support_sla",
+          phase: "support",
+          order: 720,
+          kind: "single",
+          prompt: "Are response and resolution SLAs defined and met?",
+          why: "SLA behavior reveals support capacity and escalation health.",
+          options: [
+            { value: "met", label: "Defined and mostly met" },
+            { value: "defined_not_met", label: "Defined but often missed", severity: "warning", flag: "Support SLAs are frequently missed.", probe: "Which issue classes most often violate SLA targets?" },
+            { value: "undefined", label: "Undefined or not tracked", severity: "critical", flag: "Support performance lacks explicit service-level visibility.", probe: "What baseline SLA metrics are required to manage support demand?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "support_escalation_path",
+          phase: "support",
+          order: 730,
+          kind: "single",
+          prompt: "Is escalation from support to engineering clear and timely?",
+          why: "Escalation friction often creates prolonged customer pain and queue buildup.",
+          options: [
+            { value: "clear_fast", label: "Clear and timely" },
+            { value: "clear_slow", label: "Clear but slow", severity: "warning", flag: "Escalation paths exist but response latency is high.", probe: "What is average wait time from support escalation to engineering engagement?" },
+            { value: "unclear", label: "Unclear or inconsistent", severity: "critical", flag: "Escalation path ambiguity delays resolution and accountability.", probe: "Who has authority to escalate blocked support incidents?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "support_dev_capacity",
+          phase: "support",
+          order: 740,
+          kind: "single",
+          prompt: "How much engineering capacity is consumed by support/reactive work?",
+          why: "High reactive load often explains planning instability and delayed strategic work.",
+          options: [
+            { value: "low", label: "Low (<15%)" },
+            { value: "medium", label: "Moderate (15-30%)", severity: "warning", flag: "Reactive support load is materially reducing planned delivery capacity.", probe: "Which support categories could be reduced through systemic fixes?" },
+            { value: "high", label: "High (>30%)", severity: "critical", flag: "Reactive support work is dominating engineering capacity.", probe: "What recurring issue family consumes the most engineering effort?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "support_repeat_issue_closure",
+          phase: "support",
+          order: 750,
+          kind: "single",
+          prompt: "Are repeat incidents tracked to root cause and permanently closed?",
+          why: "Without root-cause closure, support becomes chronic firefighting.",
+          options: [
+            { value: "yes", label: "Yes, root-cause closure is tracked" },
+            { value: "partial", label: "Partially", severity: "warning", flag: "Some repeat incidents are closed symptomatically, not structurally.", probe: "Which repeat incidents recur despite multiple fixes?" },
+            { value: "no", label: "No formal root-cause closure", severity: "critical", flag: "Repeat incidents are not systematically closed at root cause.", probe: "What process links recurring incidents to planned backlog remediation?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "support_customer_visibility",
+          phase: "support",
+          order: 760,
+          kind: "single",
+          prompt: "Do customers and internal teams have clear status visibility during incidents?",
+          why: "Visibility quality affects trust, escalation pressure, and operational coordination.",
+          options: [
+            { value: "clear", label: "Clear and proactive updates" },
+            { value: "inconsistent", label: "Inconsistent updates", severity: "warning", flag: "Incident status visibility is inconsistent.", probe: "Where do communication gaps appear most often during incidents?" },
+            { value: "opaque", label: "Low visibility / reactive communication", severity: "warning", flag: "Low visibility during incidents can increase escalation noise and disruption.", probe: "What status cadence would stabilize communication expectations?" },
+            OPTIONS.unknown
+          ]
+        },
+
+        {
+          id: "cross_rtm_integrity",
+          phase: "cross",
+          order: 810,
+          kind: "single",
+          prompt: "How complete is requirements traceability from intake through release/install/support?",
+          why: "Traceability integrity enables defensible diagnosis under incomplete system access.",
+          options: [
+            { value: "strong", label: "Strong end-to-end" },
+            { value: "partial", label: "Partial with notable gaps", severity: "warning", flag: "Requirements traceability has material gaps across the lifecycle.", probe: "Which lifecycle transitions lose linkage most often?" },
+            { value: "weak", label: "Weak or absent", severity: "critical", flag: "Traceability is insufficient for high-confidence systemic diagnosis.", probe: "What minimum traceability chain is feasible immediately?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_metrics_usage",
+          phase: "cross",
+          order: 820,
+          kind: "single",
+          prompt: "Are SDLC metrics actively used to drive decisions?",
+          why: "Metric collection without decision use creates false confidence and missed intervention timing.",
+          options: [
+            { value: "decision_driven", label: "Yes, metrics drive decisions" },
+            { value: "reported_not_used", label: "Reported but weakly used", severity: "warning", flag: "Metrics are collected but not consistently used for decisions.", probe: "Which recurring decision currently relies on opinion over measured evidence?" },
+            { value: "limited_metrics", label: "Few useful metrics available", severity: "warning", flag: "Limited metric coverage reduces diagnostic confidence.", probe: "Which 3 metrics would most improve operational decision quality?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_offshore_latency",
+          phase: "cross",
+          order: 830,
+          kind: "single",
+          prompt: "How much latency is introduced by offshore/external handoffs?",
+          why: "Handoff latency is a key source of queue age growth in distributed teams.",
+          requiresProfile: { offshoreScope: ["limited", "core"] },
+          options: [
+            { value: "low", label: "Low latency" },
+            { value: "moderate", label: "Moderate latency", severity: "warning", flag: "Offshore handoff latency is impacting cycle flow.", probe: "What clarification loops are most common, and how long do they take?" },
+            { value: "high", label: "High latency", severity: "critical", flag: "Offshore handoff latency is a systemic constraint.", probe: "Can overlap windows, templates, or ownership changes reduce clarification delay?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_pm_effectiveness",
+          phase: "cross",
+          order: 840,
+          kind: "single",
+          prompt: "How effective is PM/PMO at balancing priorities, dependencies, and capacity?",
+          why: "PM effectiveness determines whether planning intent survives operational pressure.",
+          requiresProfile: { pmFunction: ["yes", "mixed"] },
+          options: [
+            { value: "effective", label: "Effective and trusted" },
+            { value: "variable", label: "Variable effectiveness", severity: "warning", flag: "PM effectiveness varies across teams or programs.", probe: "Which PM responsibilities are consistently underperforming?" },
+            { value: "ineffective", label: "Often ineffective", severity: "critical", flag: "PM function is present but not effectively controlling flow and priorities.", probe: "Where does PM authority break down in actual decision-making?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_priority_governance_gap",
+          phase: "cross",
+          order: 850,
+          kind: "single",
+          prompt: "Without dedicated PM, how are cross-team priorities and dependencies governed?",
+          why: "No PM is workable only if governance responsibilities are explicit and consistent.",
+          requiresProfile: { pmFunction: ["no"] },
+          options: [
+            { value: "clear_governance", label: "Clear governance by named leaders" },
+            { value: "partly_clear", label: "Partly clear", severity: "warning", flag: "Governance responsibilities are partially defined without PM function.", probe: "Which dependency decisions currently have no explicit owner?" },
+            { value: "ad_hoc", label: "Mostly ad hoc", severity: "critical", flag: "No PM function and no stable governance mechanism for cross-team prioritization.", probe: "What governance cadence could immediately stabilize cross-team decisions?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_risk_register",
+          phase: "cross",
+          order: 860,
+          kind: "single",
+          prompt: "Are delivery risks (capacity, dependency, quality, install/support) actively tracked and reviewed?",
+          why: "Risk visibility separates organizations that anticipate failure from those that react late.",
+          options: [
+            { value: "active", label: "Yes, actively tracked and reviewed" },
+            { value: "limited", label: "Tracked inconsistently", severity: "warning", flag: "Risk tracking exists but is not consistently used to trigger action.", probe: "How often do known risks remain open across multiple review cycles?" },
+            { value: "none", label: "No active risk register", severity: "warning", flag: "No active risk tracking can delay escalation of emerging constraints.", probe: "What recurring risk surprised the organization in the last quarter?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_change_learning",
+          phase: "cross",
+          order: 870,
+          kind: "single",
+          prompt: "After incidents or delivery misses, are lessons translated into process changes?",
+          why: "Learning loops determine whether failures compound or become capability improvements.",
+          options: [
+            { value: "consistently", label: "Consistently" },
+            { value: "inconsistently", label: "Inconsistently", severity: "warning", flag: "Learning from failures is inconsistent, increasing recurrence risk.", probe: "What prevented the last major lesson from becoming a process change?" },
+            { value: "rarely", label: "Rarely", severity: "critical", flag: "Post-incident learning is weak; systemic failures likely recur.", probe: "Who owns closing the loop from incident review to process adoption?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_top_constraint",
+          phase: "cross",
+          order: 880,
+          kind: "text",
+          prompt: "Based on current evidence, what appears to be the strongest systemic constraint?",
+          why: "Forcing an explicit constraint statement clarifies current theory and invites challenge.",
+          placeholder: "Example: chronic over-assignment caused by unplanned support demand and weak intake discipline"
+        },
+        {
+          id: "cross_confidence_level",
+          phase: "cross",
+          order: 890,
+          kind: "single",
+          prompt: "How confident are you in the current diagnostic picture?",
+          why: "Confidence should be explicit and challengeable, especially with partial data.",
+          options: [
+            { value: "high", label: "High confidence" },
+            { value: "medium", label: "Medium confidence", severity: "warning", flag: "Diagnostic confidence is moderate; prioritize targeted evidence collection.", probe: "Which two unknowns most limit confidence right now?" },
+            { value: "low", label: "Low confidence", severity: "warning", flag: "Diagnostic confidence is low; avoid firm conclusions until evidence improves.", probe: "What artifacts or interviews would increase confidence fastest?" },
+            OPTIONS.unknown
+          ]
+        },
+        {
+          id: "cross_next_artifacts",
+          phase: "cross",
+          order: 900,
+          kind: "text",
+          prompt: "What specific artifacts or interviews should be requested next to reduce uncertainty?",
+          why: "Actionable evidence requests convert diagnosis from opinion into testable inquiry.",
+          placeholder: "Example: sprint carryover history, blocker aging report, install failure logs, offshore handoff templates"
+        }
+      ];
+
+      const state = {
+        mode: "interview",
+        activeEngagementId: null,
+        engagements: {}
+      };
+      const VALID_MODES = new Set(["interview", "dashboard", "export"]);
+
+      let saveToast;
+      let newEngagementModal;
+      let appAlertModal;
+      let appConfirmModal;
+      let saveDebounceHandle;
+      let saveStatusHideTimer;
+
+      function resetToStarterEngagement(name = "Initial Diagnostic") {
+        const starter = createEngagement(name);
+        state.engagements = { [starter.id]: starter };
+        state.activeEngagementId = starter.id;
+        state.mode = "interview";
+      }
+
+      function sanitizeLoadedState() {
+        if (!state.engagements || typeof state.engagements !== "object") {
+          resetToStarterEngagement();
+          return;
+        }
+
+        const normalized = {};
+        const now = new Date().toISOString();
+        Object.entries(state.engagements).forEach(([fallbackId, engagement]) => {
+          if (!engagement || typeof engagement !== "object") {
+            return;
+          }
+
+          const id = (typeof engagement.id === "string" && engagement.id.trim())
+            ? engagement.id
+            : fallbackId;
+          const profile = (engagement.profile && typeof engagement.profile === "object")
+            ? engagement.profile
+            : {};
+
+          normalized[id] = {
+            id,
+            name: (typeof engagement.name === "string" && engagement.name.trim())
+              ? engagement.name
+              : "Untitled Engagement",
+            createdAt: typeof engagement.createdAt === "string" ? engagement.createdAt : now,
+            updatedAt: typeof engagement.updatedAt === "string" ? engagement.updatedAt : now,
+            currentQuestionId: typeof engagement.currentQuestionId === "string"
+              ? engagement.currentQuestionId
+              : null,
+            profile: {
+              buildsHardware: "unknown",
+              offshoreScope: "unknown",
+              pmFunction: "unknown",
+              toolAccess: "unknown",
+              releaseCadence: "unknown",
+              guidanceLevel: "balanced",
+              ...profile
+            },
+            answers: (engagement.answers && typeof engagement.answers === "object")
+              ? engagement.answers
+              : {},
+            phaseNotes: (engagement.phaseNotes && typeof engagement.phaseNotes === "object")
+              ? engagement.phaseNotes
+              : {}
+          };
+        });
+
+        state.engagements = normalized;
+        if (Object.keys(state.engagements).length === 0) {
+          resetToStarterEngagement();
+          return;
+        }
+
+        if (!state.activeEngagementId || !state.engagements[state.activeEngagementId]) {
+          state.activeEngagementId = Object.keys(state.engagements)[0];
+        }
+
+        if (!VALID_MODES.has(state.mode)) {
+          state.mode = "interview";
+        }
+      }
+
+      function createEngagement(name) {
+        const now = new Date().toISOString();
+        const id = "eng_" + Date.now() + "_" + Math.random().toString(16).slice(2, 8);
+        return {
+          id,
+          name: name || "Untitled Engagement",
+          createdAt: now,
+          updatedAt: now,
+          currentQuestionId: null,
+          profile: {
+            buildsHardware: "unknown",
+            offshoreScope: "unknown",
+            pmFunction: "unknown",
+            toolAccess: "unknown",
+            releaseCadence: "unknown",
+            guidanceLevel: "balanced"
+          },
+          answers: {},
+          phaseNotes: {}
+        };
+      }
+
+      function loadState() {
+        let loaded = false;
+        const candidates = [];
+        try {
+          const primary = localStorage.getItem(STORAGE_KEY);
+          const backup = localStorage.getItem(STORAGE_BACKUP_KEY);
+          if (primary) {
+            candidates.push(primary);
+          }
+          if (backup) {
+            candidates.push(backup);
+          }
+        } catch (error) {
+          console.warn("Failed to read local state:", error);
+        }
+
+        for (const raw of candidates) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.engagements && Object.keys(parsed.engagements).length > 0) {
+              Object.assign(state, parsed);
+              loaded = true;
+              break;
+            }
+          } catch (error) {
+            console.warn("Failed to parse local state candidate:", error);
+          }
+        }
+
+        if (!loaded) {
+          resetToStarterEngagement();
+        }
+        sanitizeLoadedState();
+      }
+
+      function saveState(showToast = false, toastText = "Saved locally.") {
+        const engagement = getEngagement();
+        if (engagement) {
+          engagement.updatedAt = new Date().toISOString();
+        }
+        let saveOk = true;
+        try {
+          const payload = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, payload);
+          localStorage.setItem(STORAGE_BACKUP_KEY, payload);
+        } catch (error) {
+          saveOk = false;
+          console.warn("Local save failed:", error);
+          showSaveStatus("Local save failed. Check browser storage settings.", { persistent: true, error: true });
+        }
+        const stamp = new Date().toLocaleTimeString();
+        if (saveOk) {
+          showSaveStatus("Saved locally at " + stamp);
+        }
+
+        if (showToast) {
+          document.getElementById("saveToastText").textContent = saveOk ? toastText : "Local save failed.";
+          saveToast.show();
+        }
+      }
+
+      function queueSave() {
+        clearTimeout(saveDebounceHandle);
+        saveDebounceHandle = setTimeout(() => {
+          saveDebounceHandle = null;
+          saveState(false);
+        }, 300);
+      }
+
+      function flushPendingSave() {
+        if (saveDebounceHandle) {
+          clearTimeout(saveDebounceHandle);
+          saveDebounceHandle = null;
+        }
+        saveState(false);
+      }
+
+      function getEngagement() {
+        if (!state.engagements || typeof state.engagements !== "object") {
+          resetToStarterEngagement();
+        }
+        if (!state.activeEngagementId || !state.engagements[state.activeEngagementId]) {
+          const firstId = Object.keys(state.engagements)[0];
+          if (firstId) {
+            state.activeEngagementId = firstId;
+          } else {
+            resetToStarterEngagement();
+          }
+        }
+        return state.engagements[state.activeEngagementId] || null;
+      }
+
+      function getPhaseById(phaseId) {
+        return PHASES.find((phase) => phase.id === phaseId);
+      }
+
+      function isProfileMatch(engagement, requiresProfile) {
+        if (!requiresProfile) {
+          return true;
+        }
+
+        return Object.entries(requiresProfile).every(([key, allowed]) => {
+          const value = engagement.profile[key] ?? "unknown";
+          return allowed.includes(value);
+        });
+      }
+
+      function isAnswerMatch(engagement, requiresAnswer) {
+        if (!requiresAnswer) {
+          return true;
+        }
+
+        return requiresAnswer.every((rule) => {
+          const answer = engagement.answers[rule.questionId];
+          if (!answer) {
+            return false;
+          }
+          return rule.values.includes(answer.value);
+        });
+      }
+
+      function isQuestionActive(question, engagement) {
+        return isProfileMatch(engagement, question.requiresProfile) &&
+          isAnswerMatch(engagement, question.requiresAnswer);
+      }
+
+      function getActivePhases(engagement) {
+        return PHASES.filter((phase) => isProfileMatch(engagement, phase.requiresProfile));
+      }
+
+      function getActiveQuestions(engagement, phaseId = null) {
+        const active = QUESTIONS
+          .filter((q) => isQuestionActive(q, engagement))
+          .sort((a, b) => a.order - b.order);
+        if (!phaseId) {
+          return active;
+        }
+        return active.filter((q) => q.phase === phaseId);
+      }
+
+      function getQuestionById(questionId) {
+        return QUESTIONS.find((q) => q.id === questionId) || null;
+      }
+
+      function getOptionByValue(question, value) {
+        if (!question || !question.options) {
+          return null;
+        }
+        return question.options.find((option) => option.value === value) || null;
+      }
+
+      function hasAnswer(question, answer) {
+        if (!question || !answer) {
+          return false;
+        }
+
+        if (question.kind === "text") {
+          return Boolean(answer.text && answer.text.trim().length > 0);
+        }
+
+        if (question.kind === "single") {
+          if (!answer.value) {
+            return false;
+          }
+          if (answer.value === "other") {
+            return Boolean(answer.otherText && answer.otherText.trim().length > 0);
+          }
+          return true;
+        }
+
+        return false;
+      }
+
+      function getAnswerLabel(question, answer) {
+        if (!question || !answer) {
+          return "";
+        }
+        if (question.kind === "text") {
+          return answer.text || "";
+        }
+        const option = getOptionByValue(question, answer.value);
+        if (!option) {
+          return answer.value || "";
+        }
+        if (answer.value === "other" && answer.otherText) {
+          return option.label + ": " + answer.otherText;
+        }
+        return option.label;
+      }
+
+      function ensureCurrentQuestion() {
+        const engagement = getEngagement();
+        if (!engagement) {
+          return;
+        }
+
+        const activeQuestions = getActiveQuestions(engagement);
+        if (activeQuestions.length === 0) {
+          engagement.currentQuestionId = null;
+          return;
+        }
+
+        const current = getQuestionById(engagement.currentQuestionId);
+        const activeCurrent = current && activeQuestions.some((q) => q.id === current.id);
+        if (activeCurrent) {
+          return;
+        }
+
+        const firstUnanswered = activeQuestions.find((q) => !hasAnswer(q, engagement.answers[q.id]));
+        engagement.currentQuestionId = (firstUnanswered || activeQuestions[0]).id;
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        document.getElementById("modeInterviewBtn").className = "btn " + (mode === "interview" ? "btn-primary" : "btn-outline-primary");
+        document.getElementById("modeDashboardBtn").className = "btn " + (mode === "dashboard" ? "btn-primary" : "btn-outline-primary");
+        document.getElementById("modeExportBtn").className = "btn " + (mode === "export" ? "btn-primary" : "btn-outline-primary");
+
+        document.getElementById("interviewSection").classList.toggle("d-none", mode !== "interview");
+        document.getElementById("dashboardSection").classList.toggle("d-none", mode !== "dashboard");
+        document.getElementById("exportSection").classList.toggle("d-none", mode !== "export");
+
+        announce("Switched to " + mode + " mode.");
+        render();
+      }
+
+      function announce(text) {
+        document.getElementById("ariaLiveRegion").textContent = text;
+      }
+
+      function showAlertModal(message, title = "Notice") {
+        const titleEl = document.getElementById("appAlertModalTitle");
+        const bodyEl = document.getElementById("appAlertModalBody");
+        if (!titleEl || !bodyEl || !appAlertModal) {
+          console.warn("Alert modal unavailable:", title, message);
+          return;
+        }
+        titleEl.textContent = title;
+        bodyEl.textContent = message;
+        appAlertModal.show();
+      }
+
+      function showSaveStatus(message, options = {}) {
+        const { persistent = false, error = false } = options;
+        const dockEl = document.querySelector(".save-status-dock");
+        const textEl = document.getElementById("saveStatus");
+        if (!dockEl || !textEl) {
+          return;
+        }
+
+        textEl.textContent = message;
+        dockEl.classList.add("is-visible");
+        dockEl.classList.toggle("is-error", error);
+
+        if (saveStatusHideTimer) {
+          clearTimeout(saveStatusHideTimer);
+          saveStatusHideTimer = null;
+        }
+
+        if (!persistent) {
+          saveStatusHideTimer = setTimeout(() => {
+            dockEl.classList.remove("is-visible");
+            dockEl.classList.remove("is-error");
+            saveStatusHideTimer = null;
+          }, 5000);
+        }
+      }
+
+      function showConfirmModal(message, options = {}) {
+        const {
+          title = "Please Confirm",
+          confirmLabel = "Confirm",
+          confirmClass = "btn-primary"
+        } = options;
+
+        const titleEl = document.getElementById("appConfirmModalTitle");
+        const bodyEl = document.getElementById("appConfirmModalBody");
+        const cancelBtn = document.getElementById("appConfirmCancelBtn");
+        const okBtn = document.getElementById("appConfirmOkBtn");
+        const modalEl = document.getElementById("appConfirmModal");
+
+        if (!titleEl || !bodyEl || !cancelBtn || !okBtn || !modalEl || !appConfirmModal) {
+          console.warn("Confirm modal unavailable:", title, message);
+          return Promise.resolve(false);
+        }
+
+        titleEl.textContent = title;
+        bodyEl.textContent = message;
+        okBtn.textContent = confirmLabel;
+        okBtn.className = "btn " + confirmClass;
+
+        return new Promise((resolve) => {
+          let settled = false;
+
+          const cleanup = () => {
+            okBtn.removeEventListener("click", onOk);
+            cancelBtn.removeEventListener("click", onCancel);
+            modalEl.removeEventListener("hidden.bs.modal", onHidden);
+          };
+
+          const resolveOnce = (value) => {
+            if (settled) {
+              return;
+            }
+            settled = true;
+            cleanup();
+            resolve(value);
+          };
+
+          const onOk = () => {
+            resolveOnce(true);
+            appConfirmModal.hide();
+          };
+          const onCancel = () => {
+            resolveOnce(false);
+            appConfirmModal.hide();
+          };
+          const onHidden = () => {
+            resolveOnce(false);
+          };
+
+          okBtn.addEventListener("click", onOk);
+          cancelBtn.addEventListener("click", onCancel);
+          modalEl.addEventListener("hidden.bs.modal", onHidden);
+          appConfirmModal.show();
+        });
+      }
+
+      function setActiveEngagement(engagementId) {
+        if (!state.engagements[engagementId]) {
+          return;
+        }
+        state.activeEngagementId = engagementId;
+        ensureCurrentQuestion();
+        saveState(false);
+        render();
+        announce("Engagement changed.");
+      }
+
+      function createNewEngagementFromModal() {
+        const nameInput = document.getElementById("newEngagementNameInput");
+        const name = (nameInput.value || "").trim();
+        const engagement = createEngagement(name || "Untitled Engagement");
+        state.engagements[engagement.id] = engagement;
+        state.activeEngagementId = engagement.id;
+        nameInput.value = "";
+        newEngagementModal.hide();
+        ensureCurrentQuestion();
+        saveState(true, "New engagement created.");
+        render();
+      }
+
+      async function deleteCurrentEngagement() {
+        const ids = Object.keys(state.engagements);
+        if (ids.length <= 1) {
+          showAlertModal("At least one engagement must remain.", "Cannot Delete");
+          return;
+        }
+
+        const current = getEngagement();
+        if (!current) {
+          return;
+        }
+
+        const confirmed = await showConfirmModal(
+          "Delete engagement \"" + current.name + "\"? This cannot be undone.",
+          { title: "Delete Engagement", confirmLabel: "Delete", confirmClass: "btn-danger" }
+        );
+        if (!confirmed) {
+          return;
+        }
+
+        delete state.engagements[current.id];
+        state.activeEngagementId = Object.keys(state.engagements)[0];
+        ensureCurrentQuestion();
+        saveState(true, "Engagement deleted.");
+        render();
+      }
+
+      function upsertAnswer(questionId, patch, options = {}) {
+        const engagement = getEngagement();
+        if (!engagement) {
+          return;
+        }
+        const shouldRender = options.render !== false;
+        const persistMode = options.persist || "immediate";
+
+        const current = engagement.answers[questionId] || {
+          value: "",
+          text: "",
+          otherText: "",
+          note: "",
+          skipped: false,
+          updatedAt: new Date().toISOString()
+        };
+
+        engagement.answers[questionId] = {
+          ...current,
+          ...patch,
+          skipped: false,
+          updatedAt: new Date().toISOString()
+        };
+
+        const question = getQuestionById(questionId);
+        if (question && question.profileField) {
+          const answer = engagement.answers[questionId];
+          const profileValue = question.kind === "text" ? (answer.text || "").trim() : answer.value;
+          if (profileValue) {
+            engagement.profile[question.profileField] = profileValue;
+          }
+        }
+
+        ensureCurrentQuestion();
+        if (persistMode === "debounced") {
+          queueSave();
+        } else {
+          saveState(false);
+        }
+        if (shouldRender) {
+          render();
+        }
+      }
+
+      function skipCurrentQuestion() {
+        const engagement = getEngagement();
+        if (!engagement || !engagement.currentQuestionId) {
+          return;
+        }
+
+        const question = getQuestionById(engagement.currentQuestionId);
+        const existing = engagement.answers[question.id] || {};
+        engagement.answers[question.id] = {
+          ...existing,
+          skipped: true,
+          updatedAt: new Date().toISOString()
+        };
+
+        goToAdjacentQuestion("next");
+        saveState(true, "Question skipped.");
+      }
+
+      function nextWithoutAnswerValidation() {
+        const engagement = getEngagement();
+        if (!engagement || !engagement.currentQuestionId) {
+          return;
+        }
+
+        const question = getQuestionById(engagement.currentQuestionId);
+        const answer = engagement.answers[question.id];
+        const answered = hasAnswer(question, answer);
+        const activeQuestions = getActiveQuestions(engagement);
+        const index = activeQuestions.findIndex((q) => q.id === engagement.currentQuestionId);
+
+        const alert = document.getElementById("validationAlert");
+        alert.classList.add("d-none");
+        alert.textContent = "";
+
+        if (!answered) {
+          const existing = answer || {};
+          engagement.answers[question.id] = {
+            ...existing,
+            skipped: true,
+            updatedAt: new Date().toISOString()
+          };
+        }
+
+        if (index >= activeQuestions.length - 1) {
+          saveState(true, answered ? "Moved to summary." : "Question skipped. Moved to summary.");
+          setMode("dashboard");
+          return;
+        }
+
+        goToAdjacentQuestion("next");
+        saveState(true, answered ? "Moved to next question." : "Question skipped.");
+      }
+
+      function goToAdjacentQuestion(direction) {
+        const engagement = getEngagement();
+        if (!engagement || !engagement.currentQuestionId) {
+          return;
+        }
+
+        const activeQuestions = getActiveQuestions(engagement);
+        const index = activeQuestions.findIndex((q) => q.id === engagement.currentQuestionId);
+        if (index < 0) {
+          return;
+        }
+
+        const targetIndex = direction === "prev" ? index - 1 : index + 1;
+        if (targetIndex < 0 || targetIndex >= activeQuestions.length) {
+          return;
+        }
+
+        engagement.currentQuestionId = activeQuestions[targetIndex].id;
+        saveState(false);
+        render();
+      }
+
+      function moveToNextQuestionValidated() {
+        const engagement = getEngagement();
+        const question = getQuestionById(engagement.currentQuestionId);
+        const answer = engagement.answers[question.id];
+        const alert = document.getElementById("validationAlert");
+        const activeQuestions = getActiveQuestions(engagement);
+        const index = activeQuestions.findIndex((q) => q.id === engagement.currentQuestionId);
+
+        if (!hasAnswer(question, answer)) {
+          alert.classList.remove("d-none");
+          alert.textContent = "Capture an answer, or use Next / Skip for Now to continue.";
+          announce("Answer required before moving to next question.");
+          return;
+        }
+
+        alert.classList.add("d-none");
+
+        if (index >= activeQuestions.length - 1) {
+          saveState(true, "Answer saved. Interview flow complete.");
+          setMode("dashboard");
+          return;
+        }
+
+        goToAdjacentQuestion("next");
+        saveState(true, "Answer saved.");
+      }
+
+      function getUnknowns(engagement) {
+        const activeQuestions = getActiveQuestions(engagement);
+        const unknowns = [];
+        activeQuestions.forEach((question) => {
+          const answer = engagement.answers[question.id];
+          if (!answer) {
+            return;
+          }
+
+          if (answer.skipped) {
+            unknowns.push({
+              questionId: question.id,
+              phase: question.phase,
+              message: "Skipped: " + question.prompt
+            });
+          }
+
+          if (answer.value === "dont_know") {
+            unknowns.push({
+              questionId: question.id,
+              phase: question.phase,
+              message: "Unknown: " + question.prompt
+            });
+          }
+        });
+        return unknowns;
+      }
+
+      function getFlags(engagement) {
+        const flags = [];
+        const activeQuestions = getActiveQuestions(engagement);
+
+        activeQuestions.forEach((question) => {
+          const answer = engagement.answers[question.id];
+          if (!answer) {
+            return;
+          }
+
+          if (question.kind === "single" && answer.value) {
+            const selected = getOptionByValue(question, answer.value);
+            if (selected && selected.flag) {
+              flags.push({
+                severity: selected.severity || "warning",
+                phase: question.phase,
+                questionId: question.id,
+                sourceQuestion: question.prompt,
+                message: selected.flag,
+                probe: selected.probe || ""
+              });
+            }
+          }
+        });
+
+        const contradictions = getContradictions(engagement);
+        return [...flags, ...contradictions];
+      }
+
+      function getContradictions(engagement) {
+        const contradictions = [];
+        const answers = engagement.answers;
+
+        const defReady = answers.intake_definition_ready?.value;
+        const estimate = answers.planning_estimate_accuracy?.value;
+        if (defReady === "none" && estimate === "mostly_reliable") {
+          contradictions.push({
+            severity: "warning",
+            phase: "cross",
+            questionId: "cross_contradiction_1",
+            sourceQuestion: "Definition vs estimate confidence",
+            message: "Potential contradiction: estimates reported reliable while work starts without a shared definition of ready.",
+            probe: "Validate estimate reliability with carryover and scope-change evidence."
+          });
+        }
+
+        const wip = answers.planning_wip_limits?.value;
+        const overAssignment = answers.planning_over_assignment?.value;
+        if (wip === "none" && overAssignment === "rare") {
+          contradictions.push({
+            severity: "warning",
+            phase: "cross",
+            questionId: "cross_contradiction_2",
+            sourceQuestion: "WIP control vs assignment outcome",
+            message: "Potential contradiction: no WIP limits but over-assignment reported as rare.",
+            probe: "Check actual queue age, carryover rates, and blocked work trends."
+          });
+        }
+
+        const offshoreScope = engagement.profile.offshoreScope;
+        const offshoreLatency = answers.cross_offshore_latency?.value;
+        if (offshoreScope === "none" && offshoreLatency && offshoreLatency !== "dont_know") {
+          contradictions.push({
+            severity: "warning",
+            phase: "cross",
+            questionId: "cross_contradiction_3",
+            sourceQuestion: "Offshore scope vs latency",
+            message: "Potential contradiction: offshore scope marked none but offshore latency was answered.",
+            probe: "Clarify whether external contributors exist in delivery-critical paths."
+          });
+        }
+
+        return contradictions;
+      }
+
+      function getSuggestedProbes(engagement) {
+        const probeSet = new Set();
+        getFlags(engagement).forEach((flag) => {
+          if (flag.probe) {
+            probeSet.add(flag.probe);
+          }
+        });
+
+        getUnknowns(engagement).forEach((unknown) => {
+          probeSet.add("Identify an evidence owner for: " + unknown.message.replace(/^Unknown: /, "").replace(/^Skipped: /, ""));
+        });
+
+        const explicitArtifacts = engagement.answers.cross_next_artifacts?.text;
+        if (explicitArtifacts && explicitArtifacts.trim()) {
+          probeSet.add("Artifact request from consultant notes: " + explicitArtifacts.trim());
+        }
+
+        return Array.from(probeSet);
+      }
+
+      function getCompletionStats(engagement) {
+        const activeQuestions = getActiveQuestions(engagement);
+        let answered = 0;
+        activeQuestions.forEach((question) => {
+          if (hasAnswer(question, engagement.answers[question.id])) {
+            answered += 1;
+          }
+        });
+        return {
+          answered,
+          total: activeQuestions.length
+        };
+      }
+
+      function getPhaseStats(engagement, phaseId) {
+        const phaseQuestions = getActiveQuestions(engagement, phaseId);
+        let answered = 0;
+        phaseQuestions.forEach((question) => {
+          if (hasAnswer(question, engagement.answers[question.id])) {
+            answered += 1;
+          }
+        });
+        return { answered, total: phaseQuestions.length };
+      }
+
+      function buildExportPayload(engagement) {
+        const activeQuestions = getActiveQuestions(engagement);
+        const flags = getFlags(engagement);
+        const unknowns = getUnknowns(engagement);
+        const probes = getSuggestedProbes(engagement);
+        const completion = getCompletionStats(engagement);
+        const criticalCount = flags.filter((f) => f.severity === "critical").length;
+        const warningCount = flags.filter((f) => f.severity !== "critical").length;
+
+        const responses = activeQuestions.map((question) => {
+          const answer = engagement.answers[question.id] || {};
+          return {
+            questionId: question.id,
+            phaseId: question.phase,
+            phaseLabel: getPhaseById(question.phase)?.label || question.phase,
+            prompt: question.prompt,
+            answerValue: answer.value || "",
+            answerLabel: getAnswerLabel(question, answer),
+            freeText: answer.text || "",
+            note: answer.note || "",
+            skipped: Boolean(answer.skipped),
+            updatedAt: answer.updatedAt || ""
+          };
+        });
+
+        return {
+          exportVersion: "1.0.0",
+          exportedAt: new Date().toISOString(),
+          tool: {
+            name: "SDLC Diagnostic Interview Tool",
+            mode: "offline-single-page"
+          },
+          engagement: {
+            id: engagement.id,
+            name: engagement.name,
+            createdAt: engagement.createdAt,
+            updatedAt: engagement.updatedAt,
+            profile: engagement.profile
+          },
+          summary: {
+            answeredQuestions: completion.answered,
+            totalQuestions: completion.total,
+            criticalFlags: criticalCount,
+            warningFlags: warningCount,
+            openUnknowns: unknowns.length
+          },
+          flags,
+          unknowns,
+          suggestedProbes: probes,
+          responses,
+          phaseNotes: engagement.phaseNotes
+        };
+      }
+
+      function escapeHtml(text) {
+        if (!text) {
+          return "";
+        }
+        return text
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function renderEngagementSelect() {
+        const select = document.getElementById("engagementSelect");
+        const currentId = state.activeEngagementId;
+        const ids = Object.keys(state.engagements);
+
+        select.innerHTML = ids
+          .map((id) => {
+            const engagement = state.engagements[id];
+            return "<option value=\"" + id + "\">" + escapeHtml(engagement.name) + "</option>";
+          })
+          .join("");
+
+        select.value = currentId;
+      }
+
+      function renderPhaseNav(engagement, currentQuestion) {
+        const phaseNav = document.getElementById("phaseNav");
+        const activePhases = getActivePhases(engagement);
+
+        const html = activePhases.map((phase) => {
+          const stats = getPhaseStats(engagement, phase.id);
+          const isCurrent = currentQuestion && currentQuestion.phase === phase.id;
+          const klass = isCurrent ? "btn btn-primary phase-pill" : "btn btn-outline-primary phase-pill";
+          return (
+            "<button type=\"button\" class=\"" + klass + "\" data-phase-id=\"" + phase.id + "\">" +
+              escapeHtml(phase.label) + " " +
+              "<span class=\"badge " + (isCurrent ? "text-bg-light text-dark" : "text-bg-secondary") + " ms-1\">" +
+              stats.answered + "/" + stats.total +
+              "</span>" +
+            "</button>"
+          );
+        }).join("");
+
+        phaseNav.innerHTML = html;
+
+        phaseNav.querySelectorAll("button[data-phase-id]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const targetPhaseId = button.getAttribute("data-phase-id");
+            const activeQuestions = getActiveQuestions(engagement, targetPhaseId);
+            if (activeQuestions.length === 0) {
+              return;
+            }
+            const firstUnanswered = activeQuestions.find((q) => !hasAnswer(q, engagement.answers[q.id]));
+            engagement.currentQuestionId = (firstUnanswered || activeQuestions[0]).id;
+            saveState(false);
+            render();
+          });
+        });
+      }
+
+      function renderQuestionCard(engagement, question) {
+        const prompt = document.getElementById("questionPrompt");
+        const why = document.getElementById("questionWhy");
+        const singleChoiceArea = document.getElementById("singleChoiceArea");
+        const textAreaWrap = document.getElementById("textAreaWrap");
+        const textAnswerInput = document.getElementById("textAnswerInput");
+        const otherWrap = document.getElementById("otherTextWrap");
+        const otherInput = document.getElementById("otherTextInput");
+        const noteInput = document.getElementById("questionNoteInput");
+        const validationAlert = document.getElementById("validationAlert");
+
+        validationAlert.classList.add("d-none");
+        validationAlert.textContent = "";
+
+        if (!question) {
+          prompt.textContent = "No active questions for the current profile.";
+          why.textContent = "Answer profile questions first to activate downstream phases.";
+          singleChoiceArea.innerHTML = "";
+          textAreaWrap.classList.add("d-none");
+          otherWrap.classList.add("d-none");
+          noteInput.value = "";
+          return;
+        }
+
+        const answer = engagement.answers[question.id] || {};
+        prompt.textContent = question.prompt;
+        why.textContent = question.why;
+
+        textAreaWrap.classList.toggle("d-none", question.kind !== "text");
+        singleChoiceArea.classList.toggle("d-none", question.kind !== "single");
+
+        if (question.kind === "text") {
+          textAnswerInput.placeholder = question.placeholder || "";
+          textAnswerInput.value = answer.text || "";
+        }
+
+        if (question.kind === "single") {
+          singleChoiceArea.innerHTML = (
+            "<fieldset>" +
+              "<legend class=\"visually-hidden\">Answer options</legend>" +
+              "<div class=\"d-grid gap-2\">" +
+              question.options.map((option) => {
+                const selected = answer.value === option.value;
+                const klass = selected ? "btn btn-primary answer-option" : "btn btn-outline-primary answer-option";
+                return "<button type=\"button\" class=\"" + klass + "\" data-answer-value=\"" + option.value + "\">" + escapeHtml(option.label) + "</button>";
+              }).join("") +
+              "</div>" +
+            "</fieldset>"
+          );
+
+          singleChoiceArea.querySelectorAll("button[data-answer-value]").forEach((button) => {
+            button.addEventListener("click", () => {
+              const value = button.getAttribute("data-answer-value");
+              const patch = { value };
+              if (value !== "other") {
+                patch.otherText = "";
+              }
+              upsertAnswer(question.id, patch);
+              announce("Answer selected.");
+            });
+          });
+
+          const showOther = answer.value === "other";
+          otherWrap.classList.toggle("d-none", !showOther);
+          otherInput.value = answer.otherText || "";
+        } else {
+          otherWrap.classList.add("d-none");
+          otherInput.value = "";
+        }
+
+        noteInput.value = answer.note || "";
+      }
+
+      function renderSidebar(engagement) {
+        const flagsContainer = document.getElementById("flagsContainer");
+        const unknownsContainer = document.getElementById("unknownsContainer");
+        const probesContainer = document.getElementById("probeContainer");
+
+        const flags = getFlags(engagement);
+        const unknowns = getUnknowns(engagement);
+        const probes = getSuggestedProbes(engagement).slice(0, 8);
+
+        document.getElementById("flagCountBadge").textContent = String(flags.length);
+        document.getElementById("unknownCountBadge").textContent = String(unknowns.length);
+
+        if (flags.length === 0) {
+          flagsContainer.innerHTML = "<p class=\"mb-0 text-muted\">No active flags yet. Continue answering to surface constraints.</p>";
+        } else {
+          flagsContainer.innerHTML = flags.map((flag) => {
+            const alertClass = flag.severity === "critical" ? "alert alert-danger" : "alert alert-warning";
+            const phaseLabel = getPhaseById(flag.phase)?.label || flag.phase;
+            return (
+              "<div class=\"" + alertClass + "\" role=\"status\">" +
+                "<div class=\"d-flex justify-content-between align-items-start gap-2\">" +
+                  "<strong>" + (flag.severity === "critical" ? "Critical" : "Warning") + "</strong>" +
+                  "<span class=\"badge text-bg-secondary\">" + escapeHtml(phaseLabel) + "</span>" +
+                "</div>" +
+                "<div class=\"small mt-1\">" + escapeHtml(flag.message) + "</div>" +
+              "</div>"
+            );
+          }).join("");
+        }
+
+        if (unknowns.length === 0) {
+          unknownsContainer.innerHTML = "<p class=\"mb-0 text-muted\">No unknowns captured yet.</p>";
+        } else {
+          unknownsContainer.innerHTML = (
+            "<ul class=\"list-group list-group-flush\">" +
+            unknowns.slice(0, 10).map((item) => (
+              "<li class=\"list-group-item px-0 small\">" +
+                "<span class=\"badge text-bg-secondary unknown-chip me-2\">" + escapeHtml(getPhaseById(item.phase)?.label || item.phase) + "</span>" +
+                escapeHtml(item.message) +
+              "</li>"
+            )).join("") +
+            "</ul>"
+          );
+        }
+
+        if (probes.length === 0) {
+          probesContainer.innerHTML = "<p class=\"mb-0 text-muted\">Suggested probes appear as risks or unknowns are identified.</p>";
+        } else {
+          probesContainer.innerHTML = (
+            "<ol class=\"mb-0 small ps-3\">" +
+            probes.map((probe) => "<li class=\"mb-2\">" + escapeHtml(probe) + "</li>").join("") +
+            "</ol>"
+          );
+        }
+      }
+
+      function renderInterview() {
+        const engagement = getEngagement();
+        if (!engagement) {
+          return;
+        }
+
+        ensureCurrentQuestion();
+
+        const activeQuestions = getActiveQuestions(engagement);
+        const currentQuestion = getQuestionById(engagement.currentQuestionId);
+        const completion = getCompletionStats(engagement);
+
+        renderPhaseNav(engagement, currentQuestion);
+        renderQuestionCard(engagement, currentQuestion);
+        renderSidebar(engagement);
+
+        document.getElementById("answeredStatus").textContent = completion.answered + " / " + completion.total + " answered";
+
+        if (currentQuestion) {
+          const phase = getPhaseById(currentQuestion.phase);
+          const phaseStats = getPhaseStats(engagement, currentQuestion.phase);
+          const pct = phaseStats.total > 0 ? Math.round((phaseStats.answered / phaseStats.total) * 100) : 0;
+          document.getElementById("currentPhaseLabel").textContent = phase ? phase.label : currentQuestion.phase;
+          document.getElementById("phaseProgressText").textContent = phaseStats.answered + " / " + phaseStats.total + " answered in this phase";
+          document.getElementById("phaseProgressBar").style.width = pct + "%";
+          document.getElementById("phaseProgressBar").textContent = pct + "%";
+        } else {
+          document.getElementById("currentPhaseLabel").textContent = "No active phase";
+          document.getElementById("phaseProgressText").textContent = "Profile data may be incomplete.";
+          document.getElementById("phaseProgressBar").style.width = "0%";
+          document.getElementById("phaseProgressBar").textContent = "0%";
+        }
+
+        const index = activeQuestions.findIndex((q) => q.id === engagement.currentQuestionId);
+        document.getElementById("backBtn").disabled = index <= 0;
+        document.getElementById("nextBtn").disabled = index < 0;
+        document.getElementById("nextBtn").textContent = index >= activeQuestions.length - 1 ? "Save & Review" : "Save & Next";
+      }
+
+      function renderDashboard() {
+        const engagement = getEngagement();
+        if (!engagement) {
+          document.getElementById("systemicConstraints").innerHTML =
+            "<p class=\"mb-0 text-muted\">No engagement data available.</p>";
+          document.getElementById("phaseAccordion").innerHTML = "";
+          return;
+        }
+        const flags = getFlags(engagement);
+        const unknowns = getUnknowns(engagement);
+        const completion = getCompletionStats(engagement);
+        const critical = flags.filter((f) => f.severity === "critical");
+        const warnings = flags.filter((f) => f.severity !== "critical");
+
+        document.getElementById("dashAnsweredValue").textContent = completion.answered + " / " + completion.total;
+        document.getElementById("dashCriticalValue").textContent = String(critical.length);
+        document.getElementById("dashWarningValue").textContent = String(warnings.length);
+        document.getElementById("dashUnknownValue").textContent = String(unknowns.length);
+
+        const constraintsEl = document.getElementById("systemicConstraints");
+        const topConstraints = [...critical, ...warnings].slice(0, 8);
+        if (topConstraints.length === 0) {
+          constraintsEl.innerHTML = "<p class=\"mb-0 text-muted\">No major constraints identified yet.</p>";
+        } else {
+          constraintsEl.innerHTML = (
+            "<ul class=\"mb-0\">" +
+            topConstraints.map((item) => "<li class=\"mb-2\">" + escapeHtml(item.message) + "</li>").join("") +
+            "</ul>"
+          );
+        }
+
+        const accordion = document.getElementById("phaseAccordion");
+        const activePhases = getActivePhases(engagement);
+
+        accordion.innerHTML = activePhases.map((phase, idx) => {
+          const phaseQuestions = getActiveQuestions(engagement, phase.id);
+          const phaseFlags = flags.filter((f) => f.phase === phase.id);
+          const phaseUnknowns = unknowns.filter((u) => u.phase === phase.id);
+          const phaseProbes = getSuggestedProbes(engagement).filter((probe) => {
+            const lower = probe.toLowerCase();
+            return phaseFlags.some((flag) => lower.includes(flag.phase)) ||
+              phaseQuestions.some((question) => lower.includes(question.id.toLowerCase()));
+          }).slice(0, 3);
+
+          const phaseStats = getPhaseStats(engagement, phase.id);
+          const collapseId = "collapse_" + phase.id;
+          const headerId = "heading_" + phase.id;
+          const openClass = idx === 0 ? "show" : "";
+          const buttonClass = idx === 0
+            ? "accordion-button phase-accordion-button"
+            : "accordion-button collapsed phase-accordion-button";
+
+          const answerList = phaseQuestions.map((question) => {
+            const answer = engagement.answers[question.id];
+            const answered = hasAnswer(question, answer);
+            const text = answered ? getAnswerLabel(question, answer) : "Not answered";
+            const muted = answered ? "" : "text-muted";
+            return (
+              "<li class=\"list-group-item\">" +
+                "<div class=\"small fw-semibold\">" + escapeHtml(question.prompt) + "</div>" +
+                "<div class=\"small " + muted + "\">" + escapeHtml(text || "") + "</div>" +
+              "</li>"
+            );
+          }).join("");
+
+          const phaseFlagHtml = phaseFlags.length > 0
+            ? phaseFlags.map((flag) => (
+              "<div class=\"alert " + (flag.severity === "critical" ? "alert-danger" : "alert-warning") + " p-2 small mb-2\">" +
+                escapeHtml(flag.message) +
+              "</div>"
+            )).join("")
+            : "<p class=\"small text-muted mb-2\">No flags in this phase.</p>";
+
+          const unknownHtml = phaseUnknowns.length > 0
+            ? "<ul class=\"small mb-2\">" + phaseUnknowns.map((u) => "<li>" + escapeHtml(u.message) + "</li>").join("") + "</ul>"
+            : "<p class=\"small text-muted mb-2\">No open unknowns in this phase.</p>";
+
+          const probeHtml = phaseProbes.length > 0
+            ? "<ol class=\"small mb-0\">" + phaseProbes.map((p) => "<li>" + escapeHtml(p) + "</li>").join("") + "</ol>"
+            : "<p class=\"small text-muted mb-0\">No targeted probes generated yet.</p>";
+
+          const noteValue = escapeHtml(engagement.phaseNotes[phase.id] || "");
+
+          return (
+            "<div class=\"accordion-item\">" +
+              "<h2 class=\"accordion-header\" id=\"" + headerId + "\">" +
+                "<button class=\"" + buttonClass + "\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#" + collapseId + "\" aria-expanded=\"" + (idx === 0 ? "true" : "false") + "\" aria-controls=\"" + collapseId + "\">" +
+                  "<span class=\"phase-header-content\">" +
+                    "<span class=\"phase-header-label\">" + escapeHtml(phase.label) + "</span>" +
+                    "<span class=\"phase-header-metrics\">" +
+                      "<span class=\"badge text-bg-secondary phase-metric-count\">" + phaseStats.answered + "/" + phaseStats.total + "</span>" +
+                      "<span class=\"badge text-bg-warning phase-metric-flags\">" + phaseFlags.length + " flag(s)</span>" +
+                    "</span>" +
+                  "</span>" +
+                "</button>" +
+              "</h2>" +
+              "<div id=\"" + collapseId + "\" class=\"accordion-collapse collapse " + openClass + "\" aria-labelledby=\"" + headerId + "\" data-bs-parent=\"#phaseAccordion\">" +
+                "<div class=\"accordion-body\">" +
+                  "<div class=\"row g-3\">" +
+                    "<div class=\"col-lg-6\">" +
+                      "<h3 class=\"h6\">Responses</h3>" +
+                      "<ul class=\"list-group list-group-flush\">" + answerList + "</ul>" +
+                    "</div>" +
+                    "<div class=\"col-lg-6\">" +
+                      "<h3 class=\"h6\">Flags</h3>" + phaseFlagHtml +
+                      "<h3 class=\"h6 mt-3\">Open Unknowns</h3>" + unknownHtml +
+                      "<h3 class=\"h6 mt-3\">Suggested Probes</h3>" + probeHtml +
+                    "</div>" +
+                  "</div>" +
+                  "<div class=\"mt-3\">" +
+                    "<label for=\"phase_note_" + phase.id + "\" class=\"form-label fw-semibold\">Consultant synthesis note</label>" +
+                    "<textarea id=\"phase_note_" + phase.id + "\" data-phase-note=\"" + phase.id + "\" class=\"form-control phase-note\">" + noteValue + "</textarea>" +
+                  "</div>" +
+                "</div>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+
+        accordion.querySelectorAll("textarea[data-phase-note]").forEach((textarea) => {
+          textarea.addEventListener("input", () => {
+            const phaseId = textarea.getAttribute("data-phase-note");
+            engagement.phaseNotes[phaseId] = textarea.value;
+            saveState(false);
+          });
+        });
+      }
+
+      function renderExport() {
+        const engagement = getEngagement();
+        if (!engagement) {
+          document.getElementById("exportSummaryPreview").innerHTML =
+            "<p class=\"mb-0 text-muted\">No engagement data available.</p>";
+          document.getElementById("exportJsonPreview").textContent = "{}";
+          return;
+        }
+        const payload = buildExportPayload(engagement);
+        const summaryEl = document.getElementById("exportSummaryPreview");
+        const jsonEl = document.getElementById("exportJsonPreview");
+
+        const criticalFlags = payload.flags.filter((f) => f.severity === "critical").slice(0, 6);
+        const warningFlags = payload.flags.filter((f) => f.severity !== "critical").slice(0, 6);
+        const unknowns = payload.unknowns.slice(0, 8);
+        const probes = payload.suggestedProbes.slice(0, 8);
+
+        summaryEl.innerHTML = (
+          "<h3 class=\"h6\">Engagement</h3>" +
+          "<p><strong>" + escapeHtml(payload.engagement.name) + "</strong><br>" +
+          "Answered: " + payload.summary.answeredQuestions + "/" + payload.summary.totalQuestions + "<br>" +
+          "Critical flags: " + payload.summary.criticalFlags + ", Warning flags: " + payload.summary.warningFlags + ", Unknowns: " + payload.summary.openUnknowns + "</p>" +
+          "<h3 class=\"h6\">Critical Constraints</h3>" +
+          (criticalFlags.length ? "<ul>" + criticalFlags.map((f) => "<li>" + escapeHtml(f.message) + "</li>").join("") + "</ul>" : "<p class=\"text-muted\">No critical constraints flagged yet.</p>") +
+          "<h3 class=\"h6\">Watch Items</h3>" +
+          (warningFlags.length ? "<ul>" + warningFlags.map((f) => "<li>" + escapeHtml(f.message) + "</li>").join("") + "</ul>" : "<p class=\"text-muted\">No warning flags yet.</p>") +
+          "<h3 class=\"h6\">Open Uncertainties</h3>" +
+          (unknowns.length ? "<ul>" + unknowns.map((u) => "<li>" + escapeHtml(u.message) + "</li>").join("") + "</ul>" : "<p class=\"text-muted\">No open uncertainties flagged.</p>") +
+          "<h3 class=\"h6\">Suggested Next Probes</h3>" +
+          (probes.length ? "<ol>" + probes.map((p) => "<li>" + escapeHtml(p) + "</li>").join("") + "</ol>" : "<p class=\"text-muted\">No probes generated yet.</p>")
+        );
+
+        jsonEl.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function render() {
+        try {
+          if (!VALID_MODES.has(state.mode)) {
+            state.mode = "interview";
+          }
+
+          document.getElementById("modeInterviewBtn").className = "btn " + (state.mode === "interview" ? "btn-primary" : "btn-outline-primary");
+          document.getElementById("modeDashboardBtn").className = "btn " + (state.mode === "dashboard" ? "btn-primary" : "btn-outline-primary");
+          document.getElementById("modeExportBtn").className = "btn " + (state.mode === "export" ? "btn-primary" : "btn-outline-primary");
+          document.getElementById("interviewSection").classList.toggle("d-none", state.mode !== "interview");
+          document.getElementById("dashboardSection").classList.toggle("d-none", state.mode !== "dashboard");
+          document.getElementById("exportSection").classList.toggle("d-none", state.mode !== "export");
+
+          renderEngagementSelect();
+          ensureCurrentQuestion();
+
+          if (state.mode === "interview") {
+            renderInterview();
+          } else if (state.mode === "dashboard") {
+            renderDashboard();
+          } else if (state.mode === "export") {
+            renderExport();
+          }
+        } catch (error) {
+          console.error("Render recovery triggered:", error);
+          resetToStarterEngagement("Recovered Engagement");
+          state.mode = "interview";
+          renderEngagementSelect();
+          ensureCurrentQuestion();
+          renderInterview();
+          showSaveStatus("Recovered from local state issue.", { persistent: true, error: true });
+        }
+      }
+
+      function downloadJson() {
+        const engagement = getEngagement();
+        const payload = buildExportPayload(engagement);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const stamp = new Date().toISOString().replaceAll(":", "-");
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "sdlc-diagnostic-" + engagement.name.replace(/[^a-zA-Z0-9_-]/g, "_") + "-" + stamp + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        saveState(true, "JSON export downloaded.");
+      }
+
+      function importJson(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed) {
+              throw new Error("Invalid JSON.");
+            }
+
+            let importedEngagement = null;
+            if (parsed.engagement && parsed.responses) {
+              const name = (parsed.engagement.name || "Imported Engagement").trim();
+              importedEngagement = createEngagement(name);
+              importedEngagement.profile = parsed.engagement.profile || importedEngagement.profile;
+              importedEngagement.phaseNotes = parsed.phaseNotes || {};
+
+              (parsed.responses || []).forEach((response) => {
+                importedEngagement.answers[response.questionId] = {
+                  value: response.answerValue || "",
+                  text: response.freeText || "",
+                  otherText: "",
+                  note: response.note || "",
+                  skipped: Boolean(response.skipped),
+                  updatedAt: response.updatedAt || new Date().toISOString()
+                };
+              });
+            } else if (parsed.engagements && parsed.activeEngagementId) {
+              Object.assign(state, parsed);
+              ensureCurrentQuestion();
+              saveState(true, "Workspace imported.");
+              render();
+              return;
+            } else {
+              throw new Error("Unsupported JSON structure.");
+            }
+
+            state.engagements[importedEngagement.id] = importedEngagement;
+            state.activeEngagementId = importedEngagement.id;
+            ensureCurrentQuestion();
+            saveState(true, "Engagement imported.");
+            render();
+          } catch (error) {
+            showAlertModal("Import failed: " + error.message, "Import Error");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function copyAiPrompt() {
+        const engagement = getEngagement();
+        const payload = buildExportPayload(engagement);
+        const prompt = [
+          "Analyze this SDLC diagnostic payload.",
+          "1) Identify most likely systemic constraints.",
+          "2) Identify high-risk conclusions with weak support.",
+          "3) Identify top unresolved uncertainties.",
+          "4) Recommend next 10 probes (questions/artifacts) to increase confidence.",
+          "",
+          JSON.stringify(payload, null, 2)
+        ].join("\n");
+
+        navigator.clipboard.writeText(prompt)
+          .then(() => saveState(true, "AI prompt copied to clipboard."))
+          .catch(() => showAlertModal("Clipboard access failed. You can still copy from the JSON preview.", "Clipboard Access"));
+      }
+
+      function wireStaticEvents() {
+        document.getElementById("modeInterviewBtn").addEventListener("click", () => setMode("interview"));
+        document.getElementById("modeDashboardBtn").addEventListener("click", () => setMode("dashboard"));
+        document.getElementById("modeExportBtn").addEventListener("click", () => setMode("export"));
+
+        document.getElementById("engagementSelect").addEventListener("change", (event) => {
+          setActiveEngagement(event.target.value);
+        });
+
+        document.getElementById("newEngagementBtn").addEventListener("click", () => {
+          document.getElementById("newEngagementNameInput").value = "";
+          newEngagementModal.show();
+        });
+        document.getElementById("createEngagementConfirmBtn").addEventListener("click", createNewEngagementFromModal);
+        document.getElementById("deleteEngagementBtn").addEventListener("click", deleteCurrentEngagement);
+
+        document.getElementById("backBtn").addEventListener("click", () => goToAdjacentQuestion("prev"));
+        document.getElementById("skipBtn").addEventListener("click", skipCurrentQuestion);
+        document.getElementById("nextNoAnswerBtn").addEventListener("click", nextWithoutAnswerValidation);
+        document.getElementById("nextBtn").addEventListener("click", moveToNextQuestionValidated);
+
+        document.getElementById("textAnswerInput").addEventListener("input", (event) => {
+          const engagement = getEngagement();
+          if (!engagement || !engagement.currentQuestionId) {
+            return;
+          }
+          upsertAnswer(
+            engagement.currentQuestionId,
+            { text: event.target.value },
+            { render: false, persist: "immediate" }
+          );
+        });
+
+        document.getElementById("otherTextInput").addEventListener("input", (event) => {
+          const engagement = getEngagement();
+          if (!engagement || !engagement.currentQuestionId) {
+            return;
+          }
+          upsertAnswer(
+            engagement.currentQuestionId,
+            { otherText: event.target.value },
+            { render: false, persist: "immediate" }
+          );
+        });
+
+        document.getElementById("questionNoteInput").addEventListener("input", (event) => {
+          const engagement = getEngagement();
+          if (!engagement || !engagement.currentQuestionId) {
+            return;
+          }
+          const answer = engagement.answers[engagement.currentQuestionId] || {};
+          engagement.answers[engagement.currentQuestionId] = {
+            ...answer,
+            note: event.target.value,
+            updatedAt: new Date().toISOString()
+          };
+          saveState(false);
+        });
+
+        document.getElementById("downloadJsonBtn").addEventListener("click", downloadJson);
+        document.getElementById("importJsonBtn").addEventListener("click", () => {
+          document.getElementById("importJsonInput").click();
+        });
+        document.getElementById("importJsonInput").addEventListener("change", (event) => {
+          const file = event.target.files && event.target.files[0];
+          if (file) {
+            importJson(file);
+          }
+          event.target.value = "";
+        });
+        document.getElementById("printSummaryBtn").addEventListener("click", () => window.print());
+        document.getElementById("copyPromptBtn").addEventListener("click", copyAiPrompt);
+
+        document.addEventListener("keydown", (event) => {
+          const targetTag = (event.target && event.target.tagName || "").toLowerCase();
+          const editing = ["textarea", "input", "select"].includes(targetTag);
+          if (editing) {
+            return;
+          }
+          if (state.mode !== "interview") {
+            return;
+          }
+
+          if (event.altKey && event.key === "ArrowRight") {
+            event.preventDefault();
+            moveToNextQuestionValidated();
+          }
+          if (event.altKey && event.key === "ArrowLeft") {
+            event.preventDefault();
+            goToAdjacentQuestion("prev");
+          }
+        });
+
+        window.addEventListener("beforeunload", flushPendingSave);
+        window.addEventListener("pagehide", flushPendingSave);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") {
+            flushPendingSave();
+          }
+        });
+      }
+
+      function init() {
+        saveToast = new bootstrap.Toast(document.getElementById("saveToast"), { delay: 1700 });
+        newEngagementModal = new bootstrap.Modal(document.getElementById("newEngagementModal"));
+        appAlertModal = new bootstrap.Modal(document.getElementById("appAlertModal"));
+        appConfirmModal = new bootstrap.Modal(document.getElementById("appConfirmModal"));
+
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+        loadState();
+        state.mode = "interview";
+        ensureCurrentQuestion();
+        wireStaticEvents();
+        render();
+        saveState(false);
+      }
+
+      init();
+    </script>
+  </body>
+</html>
