@@ -142,12 +142,103 @@
         border: 1px solid #dbe3ee;
       }
 
+      .summary-stat-btn {
+        background: #fff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .summary-stat-btn:hover {
+        border-color: #c3d2e8;
+      }
+
+      .summary-stat-btn.is-active {
+        border-color: var(--blue-600);
+        box-shadow: 0 0 0 0.2rem rgba(28, 41, 81, 0.12);
+      }
+
+      .summary-stat-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 0.25rem rgba(28, 41, 81, 0.25);
+      }
+
+      .dashboard-drillin-list {
+        max-height: 22rem;
+        overflow: auto;
+      }
+
+      .dashboard-drillin-note {
+        white-space: pre-wrap;
+      }
+
+      .export-summary-category {
+        border: 1px solid #dbe3ee;
+        border-radius: 0.5rem;
+        margin-bottom: 0.85rem;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .export-summary-category-title {
+        margin: 0;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        background: #eef2f8;
+        border-bottom: 1px solid #dbe3ee;
+        color: #1e293b;
+      }
+
+      .export-summary-category-body {
+        padding: 0.7rem 0.85rem;
+      }
+
+      .export-summary-phase {
+        border-left: 3px solid #c7d5ea;
+        padding-left: 0.55rem;
+      }
+
+      .export-panel-toggle {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .export-panel-toggle::after {
+        display: inline-block;
+        flex-shrink: 0;
+        width: 0.6rem;
+        height: 0.6rem;
+        margin-left: 0.5rem;
+        content: "";
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+        transform-origin: center;
+        transition: transform 0.15s ease-in-out;
+      }
+
+      .export-panel-toggle[aria-expanded="true"]::after {
+        transform: rotate(225deg);
+      }
+
       .sidebar-accordion .accordion-button {
         font-weight: 600;
       }
 
       .sidebar-accordion .accordion-button .badge {
         flex-shrink: 0;
+      }
+
+      .probe-add-btn {
+        width: 100%;
+        text-align: left;
+      }
+
+      .probe-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.35rem;
       }
 
       .phase-note {
@@ -342,11 +433,22 @@
                   <textarea id="questionNoteInput" class="form-control" rows="3"></textarea>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2 no-print">
-                  <button id="backBtn" type="button" class="btn btn-outline-secondary">Back</button>
-                  <button id="skipBtn" type="button" class="btn btn-warning text-dark">Skip for Now</button>
-                  <button id="nextBtn" type="button" class="btn btn-primary">Save & Next</button>
-                  <button id="nextNoAnswerBtn" type="button" class="btn btn-outline-secondary">Next</button>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 no-print">
+                  <div class="d-flex flex-wrap gap-2">
+                    <button id="backBtn" type="button" class="btn btn-outline-secondary">Back</button>
+                    <button id="skipBtn" type="button" class="btn btn-warning text-dark">Skip for Now</button>
+                    <button id="nextBtn" type="button" class="btn btn-primary">Save & Next</button>
+                    <button id="nextNoAnswerBtn" type="button" class="btn btn-outline-secondary">Next</button>
+                  </div>
+                  <div class="d-flex ms-auto">
+                    <button
+                      id="deleteProbeQuestionBtn"
+                      type="button"
+                      class="btn btn-outline-danger d-none"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
@@ -418,37 +520,77 @@
       <section id="dashboardSection" class="d-none" aria-label="Dashboard mode">
         <div class="row g-3 mb-3">
           <div class="col-md-3">
-            <div class="card summary-stat h-100">
+            <button
+              id="dashAnsweredCard"
+              type="button"
+              class="card summary-stat summary-stat-btn h-100 w-100 text-start"
+              data-dash-filter="answered"
+              aria-controls="dashboardDrillInBody"
+              aria-pressed="false"
+            >
               <div class="card-body">
                 <p class="text-muted small mb-1">Answered Questions</p>
                 <p id="dashAnsweredValue" class="display-6 mb-0">0</p>
+                <p class="small text-muted mb-0">Click to view details</p>
               </div>
-            </div>
+            </button>
           </div>
           <div class="col-md-3">
-            <div class="card summary-stat h-100">
+            <button
+              id="dashCriticalCard"
+              type="button"
+              class="card summary-stat summary-stat-btn h-100 w-100 text-start"
+              data-dash-filter="critical"
+              aria-controls="dashboardDrillInBody"
+              aria-pressed="false"
+            >
               <div class="card-body">
                 <p class="text-muted small mb-1">Critical Flags</p>
                 <p id="dashCriticalValue" class="display-6 text-danger mb-0">0</p>
+                <p class="small text-muted mb-0">Click to view details</p>
               </div>
-            </div>
+            </button>
           </div>
           <div class="col-md-3">
-            <div class="card summary-stat h-100">
+            <button
+              id="dashWarningCard"
+              type="button"
+              class="card summary-stat summary-stat-btn h-100 w-100 text-start"
+              data-dash-filter="warning"
+              aria-controls="dashboardDrillInBody"
+              aria-pressed="false"
+            >
               <div class="card-body">
                 <p class="text-muted small mb-1">Warning Flags</p>
                 <p id="dashWarningValue" class="display-6 text-warning-emphasis mb-0">0</p>
+                <p class="small text-muted mb-0">Click to view details</p>
               </div>
-            </div>
+            </button>
           </div>
           <div class="col-md-3">
-            <div class="card summary-stat h-100">
+            <button
+              id="dashUnknownCard"
+              type="button"
+              class="card summary-stat summary-stat-btn h-100 w-100 text-start"
+              data-dash-filter="unknown"
+              aria-controls="dashboardDrillInBody"
+              aria-pressed="false"
+            >
               <div class="card-body">
                 <p class="text-muted small mb-1">Open Unknowns</p>
                 <p id="dashUnknownValue" class="display-6 text-secondary mb-0">0</p>
+                <p class="small text-muted mb-0">Click to view details</p>
               </div>
-            </div>
+            </button>
           </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="fw-semibold">Quick View</span>
+            <span id="dashboardDrillInLabel" class="small text-muted">Critical Flags</span>
+          </div>
+          <div id="dashboardDrillInBody" class="card-body"></div>
         </div>
 
         <div class="card mb-3">
@@ -471,7 +613,7 @@
               <input id="importJsonInput" type="file" class="d-none" accept="application/json">
             </div>
             <p class="text-muted mb-0">
-              Exports include profile, responses, flags, uncertainties, and suggested probes.
+              Exports include profile, responses, consultant notes, flags, uncertainties, and suggested probes.
               No external services are required.
             </p>
           </div>
@@ -482,9 +624,73 @@
           <div id="exportSummaryPreview" class="card-body"></div>
         </div>
 
+        <div class="card mb-3 no-print">
+          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <button
+              type="button"
+              class="btn btn-sm btn-link fw-semibold text-body text-decoration-none p-0 export-panel-toggle"
+              data-bs-toggle="collapse"
+              data-bs-target="#aiPromptTemplateCollapse"
+              aria-expanded="false"
+              aria-controls="aiPromptTemplateCollapse"
+            >
+              AI Prompt Template
+            </button>
+            <button id="resetPromptTemplateBtn" type="button" class="btn btn-sm btn-outline-secondary">Reset to Default</button>
+          </div>
+          <div id="aiPromptTemplateCollapse" class="collapse">
+            <div class="card-body">
+              <label for="aiPromptTemplateInput" class="form-label fw-semibold">Prompt used by "Copy AI Prompt"</label>
+              <textarea
+                id="aiPromptTemplateInput"
+                class="form-control"
+                rows="12"
+                spellcheck="false"
+                aria-describedby="aiPromptTemplateHelp"
+              ></textarea>
+              <p id="aiPromptTemplateHelp" class="small text-muted mb-0 mt-2">
+                Keep <code>PASTE JSON HERE</code> inside <code>&lt;SDLC_DIAGNOSTIC_PAYLOAD&gt;</code>.
+                The copy action will always replace it with the current JSON payload.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3 no-print">
+          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <button
+              type="button"
+              class="btn btn-sm btn-link fw-semibold text-body text-decoration-none p-0 export-panel-toggle"
+              data-bs-toggle="collapse"
+              data-bs-target="#exportPromptPreviewCollapse"
+              aria-expanded="false"
+              aria-controls="exportPromptPreviewCollapse"
+            >
+              AI Prompt Preview
+            </button>
+          </div>
+          <div id="exportPromptPreviewCollapse" class="collapse">
+            <pre id="exportPromptPreview" class="pre-export m-0 p-3"></pre>
+          </div>
+        </div>
+
         <div class="card no-print">
-          <div class="card-header fw-semibold">Structured Export Payload</div>
-          <pre id="exportJsonPreview" class="pre-export m-0 p-3"></pre>
+          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <button
+              type="button"
+              class="btn btn-sm btn-link fw-semibold text-body text-decoration-none p-0 export-panel-toggle"
+              data-bs-toggle="collapse"
+              data-bs-target="#exportJsonPreviewCollapse"
+              aria-expanded="false"
+              aria-controls="exportJsonPreviewCollapse"
+            >
+              Structured Export Payload
+            </button>
+            <button id="copyPayloadBtn" type="button" class="btn btn-sm btn-outline-secondary">Copy JSON</button>
+          </div>
+          <div id="exportJsonPreviewCollapse" class="collapse">
+            <pre id="exportJsonPreview" class="pre-export m-0 p-3"></pre>
+          </div>
         </div>
       </section>
     </main>
@@ -564,16 +770,28 @@
       const STORAGE_BACKUP_KEY = "sdlcDiagnosticState:v2:backup";
 
       const PHASES = [
-        { id: "profile", label: "Company Profile" },
-        { id: "intake", label: "Intake" },
         { id: "planning", label: "Planning" },
+        { id: "analysis", label: "Analysis" },
+        { id: "designing", label: "Designing" },
         { id: "development", label: "Development" },
         { id: "testing", label: "Testing" },
-        { id: "release", label: "Release" },
-        { id: "installation", label: "Installation", requiresProfile: { buildsHardware: ["yes", "partial"] } },
-        { id: "support", label: "Support" },
-        { id: "cross", label: "Cross-Cutting" }
+        { id: "implementation", label: "Implementation" },
+        { id: "maintenance", label: "Maintenance" }
       ];
+
+      const QUESTION_PHASE_GROUPS = {
+        profile: "planning",
+        intake: "analysis",
+        planning: "designing",
+        development: "development",
+        testing: "testing",
+        release: "implementation",
+        installation: "implementation",
+        support: "maintenance",
+        cross: "analysis"
+      };
+
+      const PHASE_ID_SET = new Set(PHASES.map((phase) => phase.id));
 
       const OPTIONS = {
         unknown: {
@@ -645,6 +863,7 @@
           phase: "profile",
           order: 50,
           kind: "single",
+          allowMultiple: true,
           prompt: "Which work areas are primarily offshore?",
           why: "The risk profile changes if offshore work is marketing-only versus core product engineering.",
           requiresProfile: { offshoreScope: ["limited", "core"] },
@@ -1568,12 +1787,252 @@
         }
       ];
 
+      const AI_PROMPT_PLACEHOLDER = "PASTE JSON HERE";
+      const DEFAULT_AI_PROMPT_TEMPLATE = `You are conducting a structured SDLC diagnostic analysis using the dataset provided below.
+
+Your analysis must combine the perspectives of four senior roles:
+
+• Principal Software Engineer (deep experience across architecture, CI/CD, testing, and developer workflow)
+• Program Manager (system-level delivery flow, dependency management, multi-discipline coordination)
+• Project Manager (schedule reliability, risk exposure, execution discipline)
+• Product Manager (requirements clarity, intake structure, acceptance criteria, prioritization)
+
+Your job is to produce a clear, evidence-based narrative explaining what the current data reveals about the client's SDLC health and delivery risk.
+
+IMPORTANT CONSTRAINTS:
+
+Ground all conclusions strictly in the dataset.
+
+Do NOT assume missing information.
+
+Clearly distinguish between:
+
+Evidence
+
+Reasonable inference
+
+Unknowns
+
+The goal is diagnostic insight, not generic SDLC advice.
+
+The dataset represents a partial diagnostic interview, so the analysis must explicitly account for incomplete coverage.
+
+Input Dataset
+
+<SDLC_DIAGNOSTIC_PAYLOAD>
+PASTE JSON HERE
+</SDLC_DIAGNOSTIC_PAYLOAD>
+
+Analysis Tasks
+1. Evidence Summary
+
+First summarize the key confirmed facts from the dataset.
+
+Organize into categories:
+
+• Organization Profile
+• Delivery Model
+• Intake Process
+• Team Structure
+• Release Process
+• Known Risks / Flags
+
+Only list facts explicitly supported by the data.
+
+2. Most Likely Systemic Constraints
+
+From the confirmed evidence, identify the 3–5 most likely systemic constraints in the SDLC.
+
+For each constraint provide:
+
+Constraint Name
+
+Evidence Supporting It
+(list the specific fields, answers, or flags)
+
+Why This Matters (multi-role perspective)
+Explain using insights from:
+
+• Software engineering workflow
+• Program delivery coordination
+• Project execution risk
+• Product / requirements management
+
+Potential Impact on Delivery
+Explain how the constraint could manifest in:
+
+• schedule delays
+• integration problems
+• rework
+• hidden work
+• liquidated damages risk
+
+3. High-Risk Conclusions With Weak Support
+
+Identify conclusions someone might prematurely draw from this data that are NOT well supported.
+
+For each one:
+
+Potential Conclusion
+
+Why It Is Tempting
+
+Why the Evidence Is Weak
+
+What Data Would Actually Be Required to Validate It
+
+This step is critical to prevent false narratives forming from incomplete diagnostics.
+
+4. Top Unresolved Uncertainties
+
+Identify the most important unanswered questions in the dataset that currently prevent strong conclusions.
+
+Focus on uncertainties that affect:
+
+• delivery predictability
+• requirement quality
+• engineering productivity
+• integration risk
+• release readiness
+
+For each uncertainty include:
+
+Unknown
+
+Why It Matters
+
+What Risk It Could Be Masking
+
+5. Cross-Role Interpretation
+
+Provide a short section where each expert role comments on the dataset:
+
+Principal Engineer Perspective
+
+Focus on:
+
+developer workflow
+
+CI/CD
+
+integration risk
+
+technical execution constraints
+
+Program Manager Perspective
+
+Focus on:
+
+system coordination
+
+hardware/software alignment
+
+dependency flow
+
+governance
+
+Project Manager Perspective
+
+Focus on:
+
+schedule predictability
+
+work intake discipline
+
+planning accuracy
+
+execution visibility
+
+Product Manager Perspective
+
+Focus on:
+
+requirements clarity
+
+backlog hygiene
+
+acceptance criteria
+
+priority control
+
+Each perspective should identify their biggest concern based on the available evidence.
+
+6. The Emerging Story of This SDLC
+
+Write a short narrative (5–8 paragraphs) describing the most plausible story the current evidence tells about this organization’s SDLC.
+
+The narrative should:
+
+• connect the data points together
+• explain how the current workflow likely operates
+• describe where delivery friction may be occurring
+
+This is not speculation — it must be traceable to the dataset.
+
+7. Next 10 Diagnostic Probes
+
+Recommend the 10 highest-value next questions, artifacts, or interviews that would significantly increase confidence in the diagnosis.
+
+For each probe include:
+
+Probe
+
+Why This Probe Matters
+
+What Hypothesis It Tests
+
+What Artifact or Evidence Should Be Collected
+
+Examples of artifacts may include:
+
+• backlog snapshots
+• sprint boards
+• release plans
+• CI pipeline logs
+• defect aging reports
+• requirements documents
+• installation playbooks
+• integration test results
+
+Output Format
+
+Use this exact structure:
+
+Evidence Summary
+
+Most Likely Systemic Constraints
+
+High-Risk Conclusions With Weak Support
+
+Top Unresolved Uncertainties
+
+Cross-Role Interpretation
+
+Emerging SDLC Narrative
+
+Next 10 Diagnostic Probes
+
+Analytical Standards
+
+Your analysis must:
+
+• remain grounded in the dataset
+• clearly separate fact vs inference
+• avoid generalized consulting advice
+• explain reasoning clearly
+
+The goal is to produce a disciplined SDLC diagnostic insight report that helps leadership understand what the data actually says and what must be investigated next.`;
+      const AI_PROMPT_BLOCK_PATTERN = /<SDLC_DIAGNOSTIC_PAYLOAD>\s*PASTE JSON HERE\s*<\/SDLC_DIAGNOSTIC_PAYLOAD>/;
+
       const state = {
         mode: "interview",
         activeEngagementId: null,
-        engagements: {}
+        engagements: {},
+        aiPromptTemplate: DEFAULT_AI_PROMPT_TEMPLATE
       };
+      const PROBE_QUESTION_PREFIX = "probe_q_";
       const VALID_MODES = new Set(["interview", "dashboard", "export"]);
+      const DASHBOARD_DRILL_IN_FILTERS = new Set(["answered", "critical", "warning", "unknown"]);
 
       let saveToast;
       let newEngagementModal;
@@ -1581,6 +2040,13 @@
       let appConfirmModal;
       let saveDebounceHandle;
       let saveStatusHideTimer;
+      let dashboardDrillInFilter = "critical";
+      let dashboardDrillInData = {
+        answered: [],
+        critical: [],
+        warning: [],
+        unknown: []
+      };
 
       function resetToStarterEngagement(name = "Initial Diagnostic") {
         const starter = createEngagement(name);
@@ -1608,14 +2074,21 @@
           const profile = (engagement.profile && typeof engagement.profile === "object")
             ? engagement.profile
             : {};
+          const answers = (engagement.answers && typeof engagement.answers === "object")
+            ? engagement.answers
+            : {};
+          const probeQuestions = normalizeProbeQuestions(engagement.probeQuestions);
+          const assessmentConductedAt = normalizeIsoTimestamp(engagement.assessmentConductedAt)
+            || inferAssessmentConductedAtFromAnswers(answers);
 
-          normalized[id] = {
+          const normalizedEngagement = {
             id,
             name: (typeof engagement.name === "string" && engagement.name.trim())
               ? engagement.name
               : "Untitled Engagement",
             createdAt: typeof engagement.createdAt === "string" ? engagement.createdAt : now,
             updatedAt: typeof engagement.updatedAt === "string" ? engagement.updatedAt : now,
+            assessmentConductedAt,
             currentQuestionId: typeof engagement.currentQuestionId === "string"
               ? engagement.currentQuestionId
               : null,
@@ -1628,13 +2101,12 @@
               guidanceLevel: "balanced",
               ...profile
             },
-            answers: (engagement.answers && typeof engagement.answers === "object")
-              ? engagement.answers
-              : {},
-            phaseNotes: (engagement.phaseNotes && typeof engagement.phaseNotes === "object")
-              ? engagement.phaseNotes
-              : {}
+            answers,
+            phaseNotes: normalizePhaseNotes(engagement.phaseNotes),
+            probeQuestions
           };
+          realignProbeQuestionPhases(normalizedEngagement);
+          normalized[id] = normalizedEngagement;
         });
 
         state.engagements = normalized;
@@ -1650,6 +2122,10 @@
         if (!VALID_MODES.has(state.mode)) {
           state.mode = "interview";
         }
+
+        if (typeof state.aiPromptTemplate !== "string" || !state.aiPromptTemplate.trim()) {
+          state.aiPromptTemplate = DEFAULT_AI_PROMPT_TEMPLATE;
+        }
       }
 
       function createEngagement(name) {
@@ -1660,6 +2136,7 @@
           name: name || "Untitled Engagement",
           createdAt: now,
           updatedAt: now,
+          assessmentConductedAt: "",
           currentQuestionId: null,
           profile: {
             buildsHardware: "unknown",
@@ -1670,7 +2147,8 @@
             guidanceLevel: "balanced"
           },
           answers: {},
-          phaseNotes: {}
+          phaseNotes: {},
+          probeQuestions: []
         };
       }
 
@@ -1766,8 +2244,319 @@
         return state.engagements[state.activeEngagementId] || null;
       }
 
+      function getQuestionPhaseGroupId(phaseId) {
+        if (!phaseId) {
+          return phaseId;
+        }
+        return QUESTION_PHASE_GROUPS[phaseId] || phaseId;
+      }
+
+      function getPhaseGroupId(phaseId) {
+        if (!phaseId) {
+          return phaseId;
+        }
+        if (PHASE_ID_SET.has(phaseId)) {
+          return phaseId;
+        }
+        return getQuestionPhaseGroupId(phaseId);
+      }
+
+      function getQuestionPhaseId(question) {
+        if (!question) {
+          return "";
+        }
+        if (question.isProbeQuestion) {
+          return getPhaseGroupId(question.phase);
+        }
+        return getQuestionPhaseGroupId(question.phase);
+      }
+
       function getPhaseById(phaseId) {
-        return PHASES.find((phase) => phase.id === phaseId);
+        const groupId = getPhaseGroupId(phaseId);
+        return PHASES.find((phase) => phase.id === groupId) || null;
+      }
+
+      function normalizePhaseNotes(phaseNotes) {
+        if (!phaseNotes || typeof phaseNotes !== "object") {
+          return {};
+        }
+        const phaseIds = Object.keys(phaseNotes);
+        const legacyPhaseDetected = phaseIds.some((phaseId) => (
+          phaseId === "profile" ||
+          phaseId === "intake" ||
+          phaseId === "release" ||
+          phaseId === "installation" ||
+          phaseId === "support" ||
+          phaseId === "cross"
+        ));
+        const normalized = {};
+        Object.entries(phaseNotes).forEach(([phaseId, noteText]) => {
+          const note = typeof noteText === "string" ? noteText.trim() : "";
+          if (!note) {
+            return;
+          }
+          const groupId = (
+            legacyPhaseDetected
+              ? getQuestionPhaseGroupId(phaseId)
+              : getPhaseGroupId(phaseId)
+          ) || phaseId;
+          if (!groupId) {
+            return;
+          }
+          if (!normalized[groupId]) {
+            normalized[groupId] = note;
+            return;
+          }
+          if (!normalized[groupId].includes(note)) {
+            normalized[groupId] += "\n\n" + note;
+          }
+        });
+        return normalized;
+      }
+
+      function normalizeProbeText(text) {
+        return typeof text === "string" ? text.trim().toLowerCase() : "";
+      }
+
+      function parseTimestamp(timestamp) {
+        if (typeof timestamp !== "string" || !timestamp.trim()) {
+          return null;
+        }
+        const parsed = new Date(timestamp);
+        if (Number.isNaN(parsed.getTime())) {
+          return null;
+        }
+        return parsed;
+      }
+
+      function normalizeIsoTimestamp(timestamp) {
+        const parsed = parseTimestamp(timestamp);
+        return parsed ? parsed.toISOString() : "";
+      }
+
+      function collectAnswerTimestamps(answers) {
+        if (!answers || typeof answers !== "object") {
+          return [];
+        }
+        return Object.values(answers)
+          .map((answer) => normalizeIsoTimestamp(answer && answer.updatedAt))
+          .filter((timestamp) => Boolean(timestamp))
+          .sort((left, right) => left.localeCompare(right));
+      }
+
+      function inferAssessmentConductedAtFromAnswers(answers) {
+        const timestamps = collectAnswerTimestamps(answers);
+        return timestamps[0] || "";
+      }
+
+      function inferLastRecordedAnswerAt(answers) {
+        const timestamps = collectAnswerTimestamps(answers);
+        return timestamps.length ? timestamps[timestamps.length - 1] : "";
+      }
+
+      function formatTimestampForDisplay(timestamp) {
+        const normalized = normalizeIsoTimestamp(timestamp);
+        if (!normalized) {
+          return "Not recorded";
+        }
+        return new Date(normalized).toLocaleString();
+      }
+
+      function normalizeProbeQuestions(probeQuestions) {
+        if (!Array.isArray(probeQuestions)) {
+          return [];
+        }
+        const normalized = [];
+        const usedIds = new Set();
+        const usedPromptKeys = new Set();
+        const now = new Date().toISOString();
+        probeQuestions.forEach((probeQuestion, index) => {
+          if (!probeQuestion || typeof probeQuestion !== "object") {
+            return;
+          }
+          const prompt = typeof probeQuestion.prompt === "string"
+            ? probeQuestion.prompt.trim()
+            : "";
+          if (!prompt) {
+            return;
+          }
+          const phaseCandidate = getPhaseGroupId(probeQuestion.phase || probeQuestion.phaseId || "analysis");
+          const phase = PHASE_ID_SET.has(phaseCandidate) ? phaseCandidate : "analysis";
+          const promptKey = phase + "::" + normalizeProbeText(prompt);
+          if (usedPromptKeys.has(promptKey)) {
+            return;
+          }
+
+          let id = (typeof probeQuestion.id === "string" && probeQuestion.id.trim())
+            ? probeQuestion.id.trim()
+            : PROBE_QUESTION_PREFIX + Date.now() + "_" + Math.random().toString(16).slice(2, 8);
+          if (usedIds.has(id)) {
+            id = PROBE_QUESTION_PREFIX + Date.now() + "_" + Math.random().toString(16).slice(2, 8);
+          }
+          usedIds.add(id);
+          usedPromptKeys.add(promptKey);
+
+          const parsedOrder = Number(probeQuestion.order);
+          normalized.push({
+            id,
+            phase,
+            order: Number.isFinite(parsedOrder) ? parsedOrder : (10000 + index),
+            kind: "text",
+            prompt,
+            why: (typeof probeQuestion.why === "string" && probeQuestion.why.trim())
+              ? probeQuestion.why.trim()
+              : "Probe generated during interview follow-up. Capture answer and supporting evidence.",
+            placeholder: (typeof probeQuestion.placeholder === "string" && probeQuestion.placeholder.trim())
+              ? probeQuestion.placeholder.trim()
+              : "Capture answer and supporting evidence.",
+            sourceQuestionId: (typeof probeQuestion.sourceQuestionId === "string" && probeQuestion.sourceQuestionId.trim())
+              ? probeQuestion.sourceQuestionId.trim()
+              : "",
+            sourceQuestion: (typeof probeQuestion.sourceQuestion === "string" && probeQuestion.sourceQuestion.trim())
+              ? probeQuestion.sourceQuestion.trim()
+              : "",
+            createdAt: typeof probeQuestion.createdAt === "string" ? probeQuestion.createdAt : now,
+            isProbeQuestion: true
+          });
+        });
+        return normalized;
+      }
+
+      function getProbeQuestions(engagement) {
+        if (!engagement || !Array.isArray(engagement.probeQuestions)) {
+          return [];
+        }
+        return engagement.probeQuestions;
+      }
+
+      function realignProbeQuestionPhases(engagement) {
+        if (!engagement) {
+          return;
+        }
+        const probeQuestions = getProbeQuestions(engagement);
+        if (probeQuestions.length === 0) {
+          return;
+        }
+        const probeById = Object.fromEntries(
+          probeQuestions.map((question) => [question.id, question])
+        );
+        probeQuestions.forEach((question) => {
+          const sourceQuestionId = typeof question.sourceQuestionId === "string"
+            ? question.sourceQuestionId.trim()
+            : "";
+          if (!sourceQuestionId) {
+            return;
+          }
+
+          let targetPhaseId = "";
+          const sourceStaticQuestion = getStaticQuestionById(sourceQuestionId);
+          if (sourceStaticQuestion) {
+            targetPhaseId = getQuestionPhaseGroupId(sourceStaticQuestion.phase);
+          } else if (probeById[sourceQuestionId]) {
+            targetPhaseId = getPhaseGroupId(probeById[sourceQuestionId].phase);
+          }
+          if (!targetPhaseId || !PHASE_ID_SET.has(targetPhaseId)) {
+            return;
+          }
+          if (getPhaseGroupId(question.phase) !== targetPhaseId) {
+            question.phase = targetPhaseId;
+          }
+        });
+      }
+
+      function getStaticQuestionById(questionId) {
+        return QUESTIONS.find((q) => q.id === questionId) || null;
+      }
+
+      function getQuestionSortOrder(question, fallbackOrder = Number.MAX_SAFE_INTEGER) {
+        const parsed = Number(question && question.order);
+        return Number.isFinite(parsed) ? parsed : fallbackOrder;
+      }
+
+      function findProbeQuestionByText(engagement, phaseId, probeText) {
+        const normalizedText = normalizeProbeText(probeText);
+        if (!engagement || !normalizedText) {
+          return null;
+        }
+        const targetPhaseId = getPhaseGroupId(phaseId);
+        return getProbeQuestions(engagement).find((question) => (
+          getPhaseGroupId(question.phase) === targetPhaseId &&
+          normalizeProbeText(question.prompt) === normalizedText
+        )) || null;
+      }
+
+      function getNextProbeQuestionOrder(engagement, phaseId, sourceQuestionId) {
+        const phaseQuestions = getActiveQuestions(engagement, phaseId);
+        const sourceIndex = phaseQuestions.findIndex((question) => question.id === sourceQuestionId);
+        if (sourceIndex >= 0) {
+          const sourceOrder = getQuestionSortOrder(phaseQuestions[sourceIndex], (sourceIndex + 1) * 10);
+          const siblingCount = getProbeQuestions(engagement).filter((question) => (
+            getPhaseGroupId(question.phase) === phaseId &&
+            question.sourceQuestionId === sourceQuestionId
+          )).length;
+          return sourceOrder + ((siblingCount + 1) / 100);
+        }
+        const highestOrder = phaseQuestions.reduce(
+          (highest, question) => Math.max(highest, getQuestionSortOrder(question, 0)),
+          0
+        );
+        const existingInPhase = getProbeQuestions(engagement).filter((question) => (
+          getPhaseGroupId(question.phase) === phaseId
+        )).length;
+        return highestOrder + ((existingInPhase + 1) / 100);
+      }
+
+      function addProbeQuestionFromItem(probeItem) {
+        const engagement = getEngagement();
+        if (!engagement || !probeItem) {
+          return;
+        }
+        const probeText = (probeItem.text || "").trim();
+        if (!probeText) {
+          return;
+        }
+
+        const sourceQuestion = getQuestionById(probeItem.questionId, engagement);
+        const sourcePhaseId = sourceQuestion ? getQuestionPhaseId(sourceQuestion) : "";
+        const phaseCandidate = getPhaseGroupId(probeItem.phase || sourcePhaseId || "analysis");
+        const phaseId = PHASE_ID_SET.has(phaseCandidate) ? phaseCandidate : "analysis";
+
+        const existingQuestion = findProbeQuestionByText(engagement, phaseId, probeText);
+        if (existingQuestion) {
+          engagement.currentQuestionId = existingQuestion.id;
+          saveState(true, "Probe question opened.");
+          render();
+          announce("Probe question opened.");
+          return;
+        }
+
+        if (!Array.isArray(engagement.probeQuestions)) {
+          engagement.probeQuestions = [];
+        }
+
+        const now = new Date().toISOString();
+        const id = PROBE_QUESTION_PREFIX + Date.now() + "_" + Math.random().toString(16).slice(2, 8);
+        const sourceQuestionLabel = (probeItem.sourceQuestion || sourceQuestion?.prompt || "").trim();
+        const probeQuestion = {
+          id,
+          phase: phaseId,
+          order: getNextProbeQuestionOrder(engagement, phaseId, probeItem.questionId),
+          kind: "text",
+          prompt: probeText,
+          why: sourceQuestionLabel
+            ? ("Probe generated from: " + sourceQuestionLabel)
+            : "Probe generated during interview follow-up. Capture answer and supporting evidence.",
+          placeholder: "Capture answer and supporting evidence.",
+          sourceQuestionId: probeItem.questionId || "",
+          sourceQuestion: sourceQuestionLabel,
+          createdAt: now,
+          isProbeQuestion: true
+        };
+        engagement.probeQuestions.push(probeQuestion);
+        engagement.currentQuestionId = probeQuestion.id;
+        saveState(true, "Probe added as answerable question.");
+        render();
+        announce("Probe added as answerable question.");
       }
 
       function isProfileMatch(engagement, requiresProfile) {
@@ -1787,9 +2576,14 @@
         }
 
         return requiresAnswer.every((rule) => {
+          const question = getQuestionById(rule.questionId);
           const answer = engagement.answers[rule.questionId];
           if (!answer) {
             return false;
+          }
+          if (question && question.kind === "single" && question.allowMultiple) {
+            const values = getAnswerValues(question, answer);
+            return values.some((value) => rule.values.includes(value));
           }
           return rule.values.includes(answer.value);
         });
@@ -1801,21 +2595,45 @@
       }
 
       function getActivePhases(engagement) {
-        return PHASES.filter((phase) => isProfileMatch(engagement, phase.requiresProfile));
+        const activeQuestions = getActiveQuestions(engagement);
+        return PHASES.filter((phase) => activeQuestions.some((question) => getQuestionPhaseId(question) === phase.id));
       }
 
       function getActiveQuestions(engagement, phaseId = null) {
-        const active = QUESTIONS
-          .filter((q) => isQuestionActive(q, engagement))
-          .sort((a, b) => a.order - b.order);
+        const staticQuestions = QUESTIONS.filter((q) => isQuestionActive(q, engagement));
+        const probeQuestions = getProbeQuestions(engagement).map((question) => ({
+          ...question,
+          phase: getPhaseGroupId(question.phase)
+        }));
+        const active = [...staticQuestions, ...probeQuestions].sort((left, right) => {
+          const orderDelta = getQuestionSortOrder(left) - getQuestionSortOrder(right);
+          if (orderDelta !== 0) {
+            return orderDelta;
+          }
+          const createdAtLeft = typeof left.createdAt === "string" ? left.createdAt : "";
+          const createdAtRight = typeof right.createdAt === "string" ? right.createdAt : "";
+          if (createdAtLeft !== createdAtRight) {
+            return createdAtLeft.localeCompare(createdAtRight);
+          }
+          return String(left.id || "").localeCompare(String(right.id || ""));
+        });
         if (!phaseId) {
           return active;
+        }
+        const normalizedPhaseId = getPhaseGroupId(phaseId);
+        if (PHASE_ID_SET.has(normalizedPhaseId)) {
+          return active.filter((q) => getQuestionPhaseId(q) === normalizedPhaseId);
         }
         return active.filter((q) => q.phase === phaseId);
       }
 
-      function getQuestionById(questionId) {
-        return QUESTIONS.find((q) => q.id === questionId) || null;
+      function getQuestionById(questionId, engagementOverride = null) {
+        const staticQuestion = getStaticQuestionById(questionId);
+        if (staticQuestion) {
+          return staticQuestion;
+        }
+        const engagement = engagementOverride || getEngagement();
+        return getProbeQuestions(engagement).find((question) => question.id === questionId) || null;
       }
 
       function getOptionByValue(question, value) {
@@ -1823,6 +2641,28 @@
           return null;
         }
         return question.options.find((option) => option.value === value) || null;
+      }
+
+      function getAnswerValues(question, answer) {
+        if (!question || !answer || question.kind !== "single") {
+          return [];
+        }
+        if (question.allowMultiple) {
+          if (Array.isArray(answer.values)) {
+            return answer.values.filter((value) => typeof value === "string" && value.length > 0);
+          }
+          if (typeof answer.value === "string" && answer.value.length > 0) {
+            return [answer.value];
+          }
+          return [];
+        }
+        return typeof answer.value === "string" && answer.value.length > 0 ? [answer.value] : [];
+      }
+
+      function getSelectedOptions(question, answer) {
+        return getAnswerValues(question, answer)
+          .map((value) => getOptionByValue(question, value))
+          .filter((option) => Boolean(option));
       }
 
       function hasAnswer(question, answer) {
@@ -1835,10 +2675,11 @@
         }
 
         if (question.kind === "single") {
-          if (!answer.value) {
+          const values = getAnswerValues(question, answer);
+          if (values.length === 0) {
             return false;
           }
-          if (answer.value === "other") {
+          if (values.includes("other")) {
             return Boolean(answer.otherText && answer.otherText.trim().length > 0);
           }
           return true;
@@ -1854,14 +2695,24 @@
         if (question.kind === "text") {
           return answer.text || "";
         }
-        const option = getOptionByValue(question, answer.value);
-        if (!option) {
-          return answer.value || "";
+        if (question.kind === "single") {
+          const values = getAnswerValues(question, answer);
+          if (values.length === 0) {
+            return "";
+          }
+          const labels = values.map((value) => {
+            const option = getOptionByValue(question, value);
+            if (!option) {
+              return value;
+            }
+            if (value === "other" && answer.otherText) {
+              return option.label + ": " + answer.otherText;
+            }
+            return option.label;
+          });
+          return labels.filter((label) => Boolean(label)).join(", ");
         }
-        if (answer.value === "other" && answer.otherText) {
-          return option.label + ": " + answer.otherText;
-        }
-        return option.label;
+        return "";
       }
 
       function ensureCurrentQuestion() {
@@ -2053,6 +2904,62 @@
         render();
       }
 
+      async function deleteCurrentProbeQuestion() {
+        const engagement = getEngagement();
+        if (!engagement || !engagement.currentQuestionId) {
+          return;
+        }
+
+        const question = getQuestionById(engagement.currentQuestionId, engagement);
+        if (!question || !question.isProbeQuestion) {
+          return;
+        }
+
+        const confirmed = await showConfirmModal(
+          "Delete this added probe question? This cannot be undone.",
+          { title: "Delete Probe Question", confirmLabel: "Delete", confirmClass: "btn-danger" }
+        );
+        if (!confirmed) {
+          return;
+        }
+
+        const activeQuestionsBefore = getActiveQuestions(engagement);
+        const currentIndex = activeQuestionsBefore.findIndex((item) => item.id === question.id);
+        const currentPhaseId = getQuestionPhaseId(question);
+
+        engagement.probeQuestions = getProbeQuestions(engagement).filter((probeQuestion) => probeQuestion.id !== question.id);
+        delete engagement.answers[question.id];
+
+        const activeQuestionsAfter = getActiveQuestions(engagement);
+        if (activeQuestionsAfter.length === 0) {
+          engagement.currentQuestionId = null;
+        } else {
+          const samePhaseQuestions = activeQuestionsAfter.filter((item) => getQuestionPhaseId(item) === currentPhaseId);
+          if (samePhaseQuestions.length > 0) {
+            const deletedOrder = getQuestionSortOrder(question, Number.MAX_SAFE_INTEGER);
+            const nextInPhase = samePhaseQuestions.find((item) => getQuestionSortOrder(item) >= deletedOrder);
+            engagement.currentQuestionId = (nextInPhase || samePhaseQuestions[samePhaseQuestions.length - 1]).id;
+          } else if (currentIndex >= 0) {
+            const fallbackIndex = Math.max(0, Math.min(currentIndex, activeQuestionsAfter.length - 1));
+            engagement.currentQuestionId = activeQuestionsAfter[fallbackIndex].id;
+          } else {
+            const firstUnanswered = activeQuestionsAfter.find((item) => !hasAnswer(item, engagement.answers[item.id]));
+            engagement.currentQuestionId = (firstUnanswered || activeQuestionsAfter[0]).id;
+          }
+        }
+
+        saveState(true, "Probe question deleted.");
+        render();
+        announce("Probe question deleted.");
+      }
+
+      function markAssessmentConducted(engagement) {
+        if (!engagement || engagement.assessmentConductedAt) {
+          return;
+        }
+        engagement.assessmentConductedAt = new Date().toISOString();
+      }
+
       function upsertAnswer(questionId, patch, options = {}) {
         const engagement = getEngagement();
         if (!engagement) {
@@ -2063,6 +2970,7 @@
 
         const current = engagement.answers[questionId] || {
           value: "",
+          values: [],
           text: "",
           otherText: "",
           note: "",
@@ -2078,6 +2986,9 @@
         };
 
         const question = getQuestionById(questionId);
+        if (question && hasAnswer(question, engagement.answers[questionId])) {
+          markAssessmentConducted(engagement);
+        }
         if (question && question.profileField) {
           const answer = engagement.answers[questionId];
           const profileValue = question.kind === "text" ? (answer.text || "").trim() : answer.value;
@@ -2110,6 +3021,7 @@
           skipped: true,
           updatedAt: new Date().toISOString()
         };
+        markAssessmentConducted(engagement);
 
         goToAdjacentQuestion("next");
         saveState(true, "Question skipped.");
@@ -2131,23 +3043,14 @@
         alert.classList.add("d-none");
         alert.textContent = "";
 
-        if (!answered) {
-          const existing = answer || {};
-          engagement.answers[question.id] = {
-            ...existing,
-            skipped: true,
-            updatedAt: new Date().toISOString()
-          };
-        }
-
         if (index >= activeQuestions.length - 1) {
-          saveState(true, answered ? "Moved to summary." : "Question skipped. Moved to summary.");
+          saveState(true, answered ? "Moved to summary." : "Moved to summary without recording an answer.");
           setMode("dashboard");
           return;
         }
 
         goToAdjacentQuestion("next");
-        saveState(true, answered ? "Moved to next question." : "Question skipped.");
+        saveState(true, answered ? "Moved to next question." : "Moved to next question without recording an answer.");
       }
 
       function goToAdjacentQuestion(direction) {
@@ -2182,7 +3085,7 @@
 
         if (!hasAnswer(question, answer)) {
           alert.classList.remove("d-none");
-          alert.textContent = "Capture an answer, or use Next / Skip for Now to continue.";
+          alert.textContent = "Capture an answer or use Next / Skip for Now to continue.";
           announce("Answer required before moving to next question.");
           return;
         }
@@ -2211,15 +3114,15 @@
           if (answer.skipped) {
             unknowns.push({
               questionId: question.id,
-              phase: question.phase,
+              phase: getQuestionPhaseId(question),
               message: "Skipped: " + question.prompt
             });
           }
 
-          if (answer.value === "dont_know") {
+          if (getAnswerValues(question, answer).includes("dont_know")) {
             unknowns.push({
               questionId: question.id,
-              phase: question.phase,
+              phase: getQuestionPhaseId(question),
               message: "Unknown: " + question.prompt
             });
           }
@@ -2237,18 +3140,20 @@
             return;
           }
 
-          if (question.kind === "single" && answer.value) {
-            const selected = getOptionByValue(question, answer.value);
-            if (selected && selected.flag) {
+          if (question.kind === "single") {
+            getSelectedOptions(question, answer).forEach((selected) => {
+              if (!selected || !selected.flag) {
+                return;
+              }
               flags.push({
                 severity: selected.severity || "warning",
-                phase: question.phase,
+                phase: getQuestionPhaseId(question),
                 questionId: question.id,
                 sourceQuestion: question.prompt,
                 message: selected.flag,
                 probe: selected.probe || ""
               });
-            }
+            });
           }
         });
 
@@ -2265,7 +3170,7 @@
         if (defReady === "none" && estimate === "mostly_reliable") {
           contradictions.push({
             severity: "warning",
-            phase: "cross",
+            phase: getPhaseGroupId("cross"),
             questionId: "cross_contradiction_1",
             sourceQuestion: "Definition vs estimate confidence",
             message: "Potential contradiction: estimates reported reliable while work starts without a shared definition of ready.",
@@ -2278,7 +3183,7 @@
         if (wip === "none" && overAssignment === "rare") {
           contradictions.push({
             severity: "warning",
-            phase: "cross",
+            phase: getPhaseGroupId("cross"),
             questionId: "cross_contradiction_2",
             sourceQuestion: "WIP control vs assignment outcome",
             message: "Potential contradiction: no WIP limits but over-assignment reported as rare.",
@@ -2291,7 +3196,7 @@
         if (offshoreScope === "none" && offshoreLatency && offshoreLatency !== "dont_know") {
           contradictions.push({
             severity: "warning",
-            phase: "cross",
+            phase: getPhaseGroupId("cross"),
             questionId: "cross_contradiction_3",
             sourceQuestion: "Offshore scope vs latency",
             message: "Potential contradiction: offshore scope marked none but offshore latency was answered.",
@@ -2302,24 +3207,95 @@
         return contradictions;
       }
 
-      function getSuggestedProbes(engagement) {
-        const probeSet = new Set();
-        getFlags(engagement).forEach((flag) => {
-          if (flag.probe) {
-            probeSet.add(flag.probe);
+      function addProbeItem(items, dedupe, probeItem) {
+        const text = (probeItem && probeItem.text ? probeItem.text : "").trim();
+        if (!text) {
+          return;
+        }
+        const phaseKey = getPhaseGroupId(probeItem.phase || "");
+        const key = phaseKey + "::" + text.toLowerCase();
+        if (dedupe.has(key)) {
+          return;
+        }
+        dedupe.add(key);
+        items.push({
+          phase: phaseKey,
+          questionId: probeItem.questionId || "",
+          sourceQuestion: probeItem.sourceQuestion || "",
+          text
+        });
+      }
+
+      function getSuggestedProbeItems(engagement, options = {}) {
+        const { questionId = null } = options;
+        const activeQuestions = getActiveQuestions(engagement);
+        const items = [];
+        const dedupe = new Set();
+
+        activeQuestions.forEach((question) => {
+          if (questionId && question.id !== questionId) {
+            return;
+          }
+          const answer = engagement.answers[question.id];
+          if (!answer) {
+            return;
+          }
+          const phaseId = getQuestionPhaseId(question);
+          getSelectedOptions(question, answer).forEach((selected) => {
+            if (!selected || !selected.probe) {
+              return;
+            }
+            addProbeItem(items, dedupe, {
+              phase: phaseId,
+              questionId: question.id,
+              sourceQuestion: question.prompt,
+              text: selected.probe
+            });
+          });
+
+          if (getAnswerValues(question, answer).includes("dont_know") || answer.skipped) {
+            addProbeItem(items, dedupe, {
+              phase: phaseId,
+              questionId: question.id,
+              sourceQuestion: question.prompt,
+              text: "Identify an evidence owner for: " + question.prompt
+            });
           }
         });
 
-        getUnknowns(engagement).forEach((unknown) => {
-          probeSet.add("Identify an evidence owner for: " + unknown.message.replace(/^Unknown: /, "").replace(/^Skipped: /, ""));
-        });
-
-        const explicitArtifacts = engagement.answers.cross_next_artifacts?.text;
-        if (explicitArtifacts && explicitArtifacts.trim()) {
-          probeSet.add("Artifact request from consultant notes: " + explicitArtifacts.trim());
+        if (!questionId) {
+          getContradictions(engagement).forEach((flag) => {
+            if (!flag.probe) {
+              return;
+            }
+            addProbeItem(items, dedupe, {
+              phase: getPhaseGroupId(flag.phase),
+              questionId: flag.questionId,
+              sourceQuestion: flag.sourceQuestion || "",
+              text: flag.probe
+            });
+          });
         }
 
-        return Array.from(probeSet);
+        const explicitArtifacts = engagement.answers.cross_next_artifacts?.text;
+        if (
+          explicitArtifacts &&
+          explicitArtifacts.trim() &&
+          (!questionId || questionId === "cross_next_artifacts")
+        ) {
+          addProbeItem(items, dedupe, {
+            phase: getPhaseGroupId("cross"),
+            questionId: "cross_next_artifacts",
+            sourceQuestion: getQuestionById("cross_next_artifacts")?.prompt || "Consultant artifact request",
+            text: "Artifact request from consultant notes: " + explicitArtifacts.trim()
+          });
+        }
+
+        return items;
+      }
+
+      function getSuggestedProbes(engagement) {
+        return getSuggestedProbeItems(engagement).map((item) => item.text);
       }
 
       function getCompletionStats(engagement) {
@@ -2347,23 +3323,123 @@
         return { answered, total: phaseQuestions.length };
       }
 
+      function setDashboardDrillInFilter(filter) {
+        if (!DASHBOARD_DRILL_IN_FILTERS.has(filter)) {
+          return;
+        }
+        dashboardDrillInFilter = filter;
+        renderDashboardDrillIn();
+      }
+
+      function renderDashboardDrillIn() {
+        const body = document.getElementById("dashboardDrillInBody");
+        const label = document.getElementById("dashboardDrillInLabel");
+        if (!body || !label) {
+          return;
+        }
+
+        const configs = {
+          answered: { title: "Answered Questions", empty: "No answered questions available yet." },
+          critical: { title: "Critical Flags", empty: "No critical flags identified yet." },
+          warning: { title: "Warning Flags", empty: "No warning flags identified yet." },
+          unknown: { title: "Open Unknowns", empty: "No unknowns captured yet." }
+        };
+        const current = configs[dashboardDrillInFilter] || configs.critical;
+        const items = dashboardDrillInData[dashboardDrillInFilter] || [];
+
+        label.textContent = current.title;
+        document.querySelectorAll("button[data-dash-filter]").forEach((button) => {
+          const active = button.getAttribute("data-dash-filter") === dashboardDrillInFilter;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        if (items.length === 0) {
+          body.innerHTML = "<p class=\"mb-0 text-muted\">" + current.empty + "</p>";
+          return;
+        }
+
+        if (dashboardDrillInFilter === "answered") {
+          body.innerHTML = (
+            "<ul class=\"list-group list-group-flush dashboard-drillin-list\">" +
+            items.map((item) => {
+              const phaseLabel = getPhaseById(item.phaseId)?.label || item.phaseId;
+              const noteHtml = item.note
+                ? "<div class=\"small text-muted mt-1 dashboard-drillin-note\"><span class=\"fw-semibold\">Consultant note:</span> " + escapeHtml(item.note) + "</div>"
+                : "";
+              return (
+                "<li class=\"list-group-item px-0\">" +
+                  "<div class=\"d-flex justify-content-between align-items-start gap-2\">" +
+                    "<span class=\"small fw-semibold\">" + escapeHtml(item.prompt) + "</span>" +
+                    "<span class=\"badge text-bg-secondary\">" + escapeHtml(phaseLabel) + "</span>" +
+                  "</div>" +
+                  "<div class=\"small mt-1\">" + escapeHtml(item.answerLabel) + "</div>" +
+                  noteHtml +
+                "</li>"
+              );
+            }).join("") +
+            "</ul>"
+          );
+          return;
+        }
+
+        if (dashboardDrillInFilter === "critical" || dashboardDrillInFilter === "warning") {
+          body.innerHTML = (
+            "<ul class=\"list-group list-group-flush dashboard-drillin-list\">" +
+            items.map((flag) => {
+              const phaseLabel = getPhaseById(flag.phase)?.label || flag.phase;
+              const severityBadge = flag.severity === "critical" ? "text-bg-danger" : "text-bg-warning";
+              const severityText = flag.severity === "critical" ? "Critical" : "Warning";
+              return (
+                "<li class=\"list-group-item px-0\">" +
+                  "<div class=\"d-flex justify-content-between align-items-start gap-2\">" +
+                    "<span class=\"badge " + severityBadge + "\">" + severityText + "</span>" +
+                    "<span class=\"badge text-bg-secondary\">" + escapeHtml(phaseLabel) + "</span>" +
+                  "</div>" +
+                  "<div class=\"small mt-2\">" + escapeHtml(flag.message) + "</div>" +
+                "</li>"
+              );
+            }).join("") +
+            "</ul>"
+          );
+          return;
+        }
+
+        body.innerHTML = (
+          "<ul class=\"list-group list-group-flush dashboard-drillin-list\">" +
+          items.map((unknown) => {
+            const phaseLabel = getPhaseById(unknown.phase)?.label || unknown.phase;
+            return (
+              "<li class=\"list-group-item px-0\">" +
+                "<span class=\"badge text-bg-secondary me-2\">" + escapeHtml(phaseLabel) + "</span>" +
+                "<span class=\"small\">" + escapeHtml(unknown.message) + "</span>" +
+              "</li>"
+            );
+          }).join("") +
+          "</ul>"
+        );
+      }
+
       function buildExportPayload(engagement) {
         const activeQuestions = getActiveQuestions(engagement);
         const flags = getFlags(engagement);
         const unknowns = getUnknowns(engagement);
-        const probes = getSuggestedProbes(engagement);
+        const probeItems = getSuggestedProbeItems(engagement);
         const completion = getCompletionStats(engagement);
         const criticalCount = flags.filter((f) => f.severity === "critical").length;
         const warningCount = flags.filter((f) => f.severity !== "critical").length;
 
         const responses = activeQuestions.map((question) => {
           const answer = engagement.answers[question.id] || {};
+          const phaseId = getQuestionPhaseId(question);
+          const answerValues = getAnswerValues(question, answer);
           return {
             questionId: question.id,
-            phaseId: question.phase,
-            phaseLabel: getPhaseById(question.phase)?.label || question.phase,
+            phaseId,
+            phaseLabel: getPhaseById(phaseId)?.label || phaseId,
             prompt: question.prompt,
-            answerValue: answer.value || "",
+            answerValue: answer.value || (answerValues.length === 1 ? answerValues[0] : ""),
+            answerValues,
             answerLabel: getAnswerLabel(question, answer),
             freeText: answer.text || "",
             note: answer.note || "",
@@ -2371,6 +3447,49 @@
             updatedAt: answer.updatedAt || ""
           };
         });
+
+        const probeQuestions = getProbeQuestions(engagement).map((question) => {
+          const phaseId = getPhaseGroupId(question.phase);
+          const answer = engagement.answers[question.id] || {};
+          const answered = hasAnswer(question, answer);
+          return {
+            questionId: question.id,
+            phaseId,
+            phaseLabel: getPhaseById(phaseId)?.label || phaseId,
+            prompt: question.prompt,
+            sourceQuestionId: question.sourceQuestionId || "",
+            sourceQuestion: question.sourceQuestion || "",
+            createdAt: question.createdAt || "",
+            answered,
+            answerLabel: answered ? getAnswerLabel(question, answer) : "",
+            freeText: answer.text || "",
+            note: answer.note || "",
+            skipped: Boolean(answer.skipped),
+            updatedAt: answer.updatedAt || ""
+          };
+        });
+
+        const suggestedProbeDetails = probeItems.map((probe) => {
+          const linkedQuestion = findProbeQuestionByText(engagement, probe.phase, probe.text);
+          const linkedAnswer = linkedQuestion ? engagement.answers[linkedQuestion.id] : null;
+          const answered = linkedQuestion ? hasAnswer(linkedQuestion, linkedAnswer) : false;
+          return {
+            phaseId: probe.phase,
+            phaseLabel: getPhaseById(probe.phase)?.label || probe.phase,
+            sourceQuestionId: probe.questionId || "",
+            sourceQuestion: probe.sourceQuestion || "",
+            probe: probe.text,
+            probeQuestionId: linkedQuestion ? linkedQuestion.id : "",
+            addedAsQuestion: Boolean(linkedQuestion),
+            answered,
+            answerLabel: answered && linkedQuestion ? getAnswerLabel(linkedQuestion, linkedAnswer) : ""
+          };
+        });
+
+        const assessmentConductedAt = normalizeIsoTimestamp(engagement.assessmentConductedAt)
+          || inferAssessmentConductedAtFromAnswers(engagement.answers);
+        const assessmentLastRecordedAt = inferLastRecordedAnswerAt(engagement.answers)
+          || normalizeIsoTimestamp(engagement.updatedAt);
 
         return {
           exportVersion: "1.0.0",
@@ -2384,6 +3503,8 @@
             name: engagement.name,
             createdAt: engagement.createdAt,
             updatedAt: engagement.updatedAt,
+            assessmentConductedAt,
+            assessmentLastRecordedAt,
             profile: engagement.profile
           },
           summary: {
@@ -2391,11 +3512,14 @@
             totalQuestions: completion.total,
             criticalFlags: criticalCount,
             warningFlags: warningCount,
-            openUnknowns: unknowns.length
+            openUnknowns: unknowns.length,
+            assessmentConductedAt
           },
           flags,
           unknowns,
-          suggestedProbes: probes,
+          suggestedProbes: probeItems.map((item) => item.text),
+          suggestedProbeDetails,
+          probeQuestions,
           responses,
           phaseNotes: engagement.phaseNotes
         };
@@ -2434,7 +3558,7 @@
 
         const html = activePhases.map((phase) => {
           const stats = getPhaseStats(engagement, phase.id);
-          const isCurrent = currentQuestion && currentQuestion.phase === phase.id;
+          const isCurrent = currentQuestion && getQuestionPhaseId(currentQuestion) === phase.id;
           const klass = isCurrent ? "btn btn-primary phase-pill" : "btn btn-outline-primary phase-pill";
           return (
             "<button type=\"button\" class=\"" + klass + "\" data-phase-id=\"" + phase.id + "\">" +
@@ -2466,6 +3590,7 @@
       function renderQuestionCard(engagement, question) {
         const prompt = document.getElementById("questionPrompt");
         const why = document.getElementById("questionWhy");
+        const deleteProbeQuestionBtn = document.getElementById("deleteProbeQuestionBtn");
         const singleChoiceArea = document.getElementById("singleChoiceArea");
         const textAreaWrap = document.getElementById("textAreaWrap");
         const textAnswerInput = document.getElementById("textAnswerInput");
@@ -2480,6 +3605,8 @@
         if (!question) {
           prompt.textContent = "No active questions for the current profile.";
           why.textContent = "Answer profile questions first to activate downstream phases.";
+          deleteProbeQuestionBtn.classList.add("d-none");
+          deleteProbeQuestionBtn.disabled = true;
           singleChoiceArea.innerHTML = "";
           textAreaWrap.classList.add("d-none");
           otherWrap.classList.add("d-none");
@@ -2488,8 +3615,11 @@
         }
 
         const answer = engagement.answers[question.id] || {};
+        const isProbeQuestion = Boolean(question.isProbeQuestion);
         prompt.textContent = question.prompt;
         why.textContent = question.why;
+        deleteProbeQuestionBtn.classList.toggle("d-none", !isProbeQuestion);
+        deleteProbeQuestionBtn.disabled = !isProbeQuestion;
 
         textAreaWrap.classList.toggle("d-none", question.kind !== "text");
         singleChoiceArea.classList.toggle("d-none", question.kind !== "single");
@@ -2500,12 +3630,17 @@
         }
 
         if (question.kind === "single") {
+          const selectedValues = new Set(getAnswerValues(question, answer));
+          const selectionHelp = question.allowMultiple
+            ? "<div class=\"small text-muted mb-2\">Select all that apply.</div>"
+            : "";
           singleChoiceArea.innerHTML = (
             "<fieldset>" +
               "<legend class=\"visually-hidden\">Answer options</legend>" +
+              selectionHelp +
               "<div class=\"d-grid gap-2\">" +
               question.options.map((option) => {
-                const selected = answer.value === option.value;
+                const selected = selectedValues.has(option.value);
                 const klass = selected ? "btn btn-primary answer-option" : "btn btn-outline-primary answer-option";
                 return "<button type=\"button\" class=\"" + klass + "\" data-answer-value=\"" + option.value + "\">" + escapeHtml(option.label) + "</button>";
               }).join("") +
@@ -2516,7 +3651,36 @@
           singleChoiceArea.querySelectorAll("button[data-answer-value]").forEach((button) => {
             button.addEventListener("click", () => {
               const value = button.getAttribute("data-answer-value");
-              const patch = { value };
+              if (question.allowMultiple) {
+                const nextValues = new Set(selectedValues);
+                const selecting = !nextValues.has(value);
+                if (selecting) {
+                  if (value === "dont_know") {
+                    nextValues.clear();
+                  } else {
+                    nextValues.delete("dont_know");
+                  }
+                  nextValues.add(value);
+                } else {
+                  nextValues.delete(value);
+                }
+                const values = Array.from(nextValues);
+                const patch = {
+                  values,
+                  value: values.length === 1 ? values[0] : ""
+                };
+                if (!values.includes("other")) {
+                  patch.otherText = "";
+                }
+                upsertAnswer(question.id, patch);
+                announce(values.length > 0 ? "Answer updated." : "Selection cleared.");
+                return;
+              }
+
+              const patch = {
+                value,
+                values: [value]
+              };
               if (value !== "other") {
                 patch.otherText = "";
               }
@@ -2525,7 +3689,7 @@
             });
           });
 
-          const showOther = answer.value === "other";
+          const showOther = selectedValues.has("other");
           otherWrap.classList.toggle("d-none", !showOther);
           otherInput.value = answer.otherText || "";
         } else {
@@ -2536,14 +3700,16 @@
         noteInput.value = answer.note || "";
       }
 
-      function renderSidebar(engagement) {
+      function renderSidebar(engagement, currentQuestion = null) {
         const flagsContainer = document.getElementById("flagsContainer");
         const unknownsContainer = document.getElementById("unknownsContainer");
         const probesContainer = document.getElementById("probeContainer");
 
         const flags = getFlags(engagement);
         const unknowns = getUnknowns(engagement);
-        const probes = getSuggestedProbes(engagement).slice(0, 8);
+        const probeItems = currentQuestion
+          ? getSuggestedProbeItems(engagement, { questionId: currentQuestion.id })
+          : [];
 
         document.getElementById("flagCountBadge").textContent = String(flags.length);
         document.getElementById("unknownCountBadge").textContent = String(unknowns.length);
@@ -2581,14 +3747,49 @@
           );
         }
 
-        if (probes.length === 0) {
-          probesContainer.innerHTML = "<p class=\"mb-0 text-muted\">Suggested probes appear as risks or unknowns are identified.</p>";
+        if (probeItems.length === 0) {
+          probesContainer.innerHTML = "<p class=\"mb-0 text-muted\">Suggested probes for this question appear when risk or unknown responses are captured.</p>";
         } else {
           probesContainer.innerHTML = (
             "<ol class=\"mb-0 small ps-3\">" +
-            probes.map((probe) => "<li class=\"mb-2\">" + escapeHtml(probe) + "</li>").join("") +
+            probeItems.map((probe, index) => {
+              const phaseLabel = getPhaseById(probe.phase)?.label || probe.phase || "Other";
+              const linkedQuestion = findProbeQuestionByText(engagement, probe.phase, probe.text);
+              const linkedAnswer = linkedQuestion ? engagement.answers[linkedQuestion.id] : null;
+              const answered = linkedQuestion ? hasAnswer(linkedQuestion, linkedAnswer) : false;
+              const statusBadge = linkedQuestion
+                ? (answered
+                  ? "<span class=\"badge text-bg-success\">Added and answered</span>"
+                  : "<span class=\"badge text-bg-primary\">Added as question</span>")
+                : "<span class=\"badge text-bg-secondary\">Not added</span>";
+              const helperText = linkedQuestion
+                ? "Click to open this probe question."
+                : "Click to add this probe as an answerable question.";
+              return (
+                "<li class=\"mb-2\">" +
+                  "<button type=\"button\" class=\"btn btn-sm btn-outline-primary probe-add-btn\" data-probe-index=\"" + index + "\">" +
+                    escapeHtml(probe.text) +
+                  "</button>" +
+                  "<div class=\"probe-meta small text-muted\">" +
+                    "<span class=\"badge text-bg-light border text-dark\">" + escapeHtml(phaseLabel) + "</span>" +
+                    statusBadge +
+                    "<span>" + escapeHtml(helperText) + "</span>" +
+                  "</div>" +
+                "</li>"
+              );
+            }).join("") +
             "</ol>"
           );
+
+          probesContainer.querySelectorAll("button[data-probe-index]").forEach((button) => {
+            button.addEventListener("click", () => {
+              const index = Number(button.getAttribute("data-probe-index"));
+              if (!Number.isFinite(index) || index < 0 || index >= probeItems.length) {
+                return;
+              }
+              addProbeQuestionFromItem(probeItems[index]);
+            });
+          });
         }
       }
 
@@ -2606,15 +3807,16 @@
 
         renderPhaseNav(engagement, currentQuestion);
         renderQuestionCard(engagement, currentQuestion);
-        renderSidebar(engagement);
+        renderSidebar(engagement, currentQuestion);
 
         document.getElementById("answeredStatus").textContent = completion.answered + " / " + completion.total + " answered";
 
         if (currentQuestion) {
-          const phase = getPhaseById(currentQuestion.phase);
-          const phaseStats = getPhaseStats(engagement, currentQuestion.phase);
+          const currentPhaseId = getQuestionPhaseId(currentQuestion);
+          const phase = getPhaseById(currentPhaseId);
+          const phaseStats = getPhaseStats(engagement, currentPhaseId);
           const pct = phaseStats.total > 0 ? Math.round((phaseStats.answered / phaseStats.total) * 100) : 0;
-          document.getElementById("currentPhaseLabel").textContent = phase ? phase.label : currentQuestion.phase;
+          document.getElementById("currentPhaseLabel").textContent = phase ? phase.label : currentPhaseId;
           document.getElementById("phaseProgressText").textContent = phaseStats.answered + " / " + phaseStats.total + " answered in this phase";
           document.getElementById("phaseProgressBar").style.width = pct + "%";
           document.getElementById("phaseProgressBar").textContent = pct + "%";
@@ -2634,21 +3836,61 @@
       function renderDashboard() {
         const engagement = getEngagement();
         if (!engagement) {
+          dashboardDrillInData = {
+            answered: [],
+            critical: [],
+            warning: [],
+            unknown: []
+          };
+          dashboardDrillInFilter = "critical";
+          renderDashboardDrillIn();
           document.getElementById("systemicConstraints").innerHTML =
             "<p class=\"mb-0 text-muted\">No engagement data available.</p>";
           document.getElementById("phaseAccordion").innerHTML = "";
           return;
         }
+        const activeQuestions = getActiveQuestions(engagement);
         const flags = getFlags(engagement);
         const unknowns = getUnknowns(engagement);
         const completion = getCompletionStats(engagement);
         const critical = flags.filter((f) => f.severity === "critical");
         const warnings = flags.filter((f) => f.severity !== "critical");
+        const answered = activeQuestions
+          .filter((question) => hasAnswer(question, engagement.answers[question.id]))
+          .map((question) => {
+            const answer = engagement.answers[question.id] || {};
+            return {
+              phaseId: getQuestionPhaseId(question),
+              prompt: question.prompt,
+              answerLabel: getAnswerLabel(question, answer) || "",
+              note: answer.note ? answer.note.trim() : ""
+            };
+          });
 
         document.getElementById("dashAnsweredValue").textContent = completion.answered + " / " + completion.total;
         document.getElementById("dashCriticalValue").textContent = String(critical.length);
         document.getElementById("dashWarningValue").textContent = String(warnings.length);
         document.getElementById("dashUnknownValue").textContent = String(unknowns.length);
+
+        dashboardDrillInData = {
+          answered,
+          critical,
+          warning: warnings,
+          unknown: unknowns
+        };
+        if (!DASHBOARD_DRILL_IN_FILTERS.has(dashboardDrillInFilter)) {
+          dashboardDrillInFilter = "critical";
+        }
+        if (dashboardDrillInData[dashboardDrillInFilter].length === 0) {
+          dashboardDrillInFilter = critical.length
+            ? "critical"
+            : warnings.length
+              ? "warning"
+              : unknowns.length
+                ? "unknown"
+                : "answered";
+        }
+        renderDashboardDrillIn();
 
         const constraintsEl = document.getElementById("systemicConstraints");
         const topConstraints = [...critical, ...warnings].slice(0, 8);
@@ -2664,16 +3906,16 @@
 
         const accordion = document.getElementById("phaseAccordion");
         const activePhases = getActivePhases(engagement);
+        const probeItems = getSuggestedProbeItems(engagement);
 
         accordion.innerHTML = activePhases.map((phase, idx) => {
           const phaseQuestions = getActiveQuestions(engagement, phase.id);
           const phaseFlags = flags.filter((f) => f.phase === phase.id);
           const phaseUnknowns = unknowns.filter((u) => u.phase === phase.id);
-          const phaseProbes = getSuggestedProbes(engagement).filter((probe) => {
-            const lower = probe.toLowerCase();
-            return phaseFlags.some((flag) => lower.includes(flag.phase)) ||
-              phaseQuestions.some((question) => lower.includes(question.id.toLowerCase()));
-          }).slice(0, 3);
+          const phaseProbes = probeItems
+            .filter((probe) => probe.phase === phase.id)
+            .map((probe) => probe.text)
+            .slice(0, 3);
 
           const phaseStats = getPhaseStats(engagement, phase.id);
           const collapseId = "collapse_" + phase.id;
@@ -2688,10 +3930,14 @@
             const answered = hasAnswer(question, answer);
             const text = answered ? getAnswerLabel(question, answer) : "Not answered";
             const muted = answered ? "" : "text-muted";
+            const note = answer && answer.note && answer.note.trim()
+              ? "<div class=\"small text-muted mt-1 dashboard-drillin-note\"><span class=\"fw-semibold\">Consultant note:</span> " + escapeHtml(answer.note.trim()) + "</div>"
+              : "";
             return (
               "<li class=\"list-group-item\">" +
                 "<div class=\"small fw-semibold\">" + escapeHtml(question.prompt) + "</div>" +
                 "<div class=\"small " + muted + "\">" + escapeHtml(text || "") + "</div>" +
+                note +
               "</li>"
             );
           }).join("");
@@ -2710,7 +3956,7 @@
 
           const probeHtml = phaseProbes.length > 0
             ? "<ol class=\"small mb-0\">" + phaseProbes.map((p) => "<li>" + escapeHtml(p) + "</li>").join("") + "</ol>"
-            : "<p class=\"small text-muted mb-0\">No targeted probes generated yet.</p>";
+            : "<p class=\"small text-muted mb-0\">No probes were generated for this section.</p>";
 
           const noteValue = escapeHtml(engagement.phaseNotes[phase.id] || "");
 
@@ -2760,11 +4006,19 @@
       }
 
       function renderExport() {
+        const promptTemplateInput = document.getElementById("aiPromptTemplateInput");
+        const promptTemplate = typeof state.aiPromptTemplate === "string"
+          ? state.aiPromptTemplate
+          : DEFAULT_AI_PROMPT_TEMPLATE;
+        if (promptTemplateInput && promptTemplateInput !== document.activeElement && promptTemplateInput.value !== promptTemplate) {
+          promptTemplateInput.value = promptTemplate;
+        }
         const engagement = getEngagement();
         if (!engagement) {
           document.getElementById("exportSummaryPreview").innerHTML =
             "<p class=\"mb-0 text-muted\">No engagement data available.</p>";
           document.getElementById("exportJsonPreview").textContent = "{}";
+          setAiPromptPreview(null);
           return;
         }
         const payload = buildExportPayload(engagement);
@@ -2774,24 +4028,316 @@
         const criticalFlags = payload.flags.filter((f) => f.severity === "critical").slice(0, 6);
         const warningFlags = payload.flags.filter((f) => f.severity !== "critical").slice(0, 6);
         const unknowns = payload.unknowns.slice(0, 8);
-        const probes = payload.suggestedProbes.slice(0, 8);
+        const phaseOrderById = Object.fromEntries(PHASES.map((phase, index) => [phase.id, index]));
+        function sortPhaseGroup(left, right) {
+          const leftOrder = phaseOrderById[left.phaseId] ?? Number.MAX_SAFE_INTEGER;
+          const rightOrder = phaseOrderById[right.phaseId] ?? Number.MAX_SAFE_INTEGER;
+          if (leftOrder !== rightOrder) {
+            return leftOrder - rightOrder;
+          }
+          return left.phaseLabel.localeCompare(right.phaseLabel);
+        }
+        function createPhaseQuestionCollection() {
+          return {
+            phasesByKey: {},
+            phaseOrder: [],
+            dedupe: new Set()
+          };
+        }
+        function ensurePhaseGroup(collection, phaseId, phaseLabel) {
+          const key = phaseId || phaseLabel || "other";
+          if (!collection.phasesByKey[key]) {
+            collection.phasesByKey[key] = {
+              phaseId: phaseId || key,
+              phaseLabel: phaseLabel || getPhaseById(phaseId)?.label || key,
+              questionsByKey: {},
+              questionOrder: []
+            };
+            collection.phaseOrder.push(key);
+          }
+          return collection.phasesByKey[key];
+        }
+        function ensureQuestionGroup(phaseGroup, questionId, questionLabel) {
+          const key = questionId || questionLabel || "general";
+          if (!phaseGroup.questionsByKey[key]) {
+            phaseGroup.questionsByKey[key] = {
+              questionId: questionId || key,
+              questionLabel: questionLabel || getQuestionById(questionId)?.prompt || key,
+              items: []
+            };
+            phaseGroup.questionOrder.push(key);
+          }
+          return phaseGroup.questionsByKey[key];
+        }
+        function addPhaseQuestionItem(collection, phaseId, phaseLabel, questionId, questionLabel, itemText) {
+          const item = (itemText || "").trim();
+          if (!item) {
+            return;
+          }
+          const dedupeKey = (phaseId || phaseLabel || "other") + "::" +
+            (questionId || questionLabel || "general") + "::" + item;
+          if (collection.dedupe.has(dedupeKey)) {
+            return;
+          }
+          collection.dedupe.add(dedupeKey);
+          const phaseGroup = ensurePhaseGroup(collection, phaseId, phaseLabel);
+          const questionGroup = ensureQuestionGroup(phaseGroup, questionId, questionLabel);
+          questionGroup.items.push(item);
+        }
+        function buildPhaseQuestionHtml(collection, emptyMessage) {
+          const phases = Object.values(collection.phasesByKey)
+            .map((phase) => ({
+              ...phase,
+              questions: phase.questionOrder
+                .map((questionKey) => phase.questionsByKey[questionKey])
+                .filter((question) => question.items.length > 0)
+            }))
+            .filter((phase) => phase.questions.length > 0)
+            .sort(sortPhaseGroup);
+
+          if (phases.length === 0) {
+            return "<p class=\"text-muted mb-0\">" + emptyMessage + "</p>";
+          }
+
+          return (
+            "<div>" +
+            phases.map((phase) => (
+              "<div class=\"mb-3 export-summary-phase\">" +
+                "<p class=\"fw-semibold mb-1\">" + escapeHtml(phase.phaseLabel) + "</p>" +
+                "<ul class=\"mb-0\">" +
+                  phase.questions.map((question) => (
+                    "<li class=\"mb-2\">" +
+                      "<div class=\"small fw-semibold\">" + escapeHtml(question.questionLabel) + "</div>" +
+                      "<ul class=\"mb-0\">" +
+                        question.items.map((item) => "<li class=\"small dashboard-drillin-note\">" + escapeHtml(item) + "</li>").join("") +
+                      "</ul>" +
+                    "</li>"
+                  )).join("") +
+                "</ul>" +
+              "</div>"
+            )).join("") +
+            "</div>"
+          );
+        }
+
+        const criticalCollection = createPhaseQuestionCollection();
+        criticalFlags.forEach((flag) => {
+          const questionLabel = flag.sourceQuestion || getQuestionById(flag.questionId)?.prompt || "General";
+          addPhaseQuestionItem(
+            criticalCollection,
+            flag.phase,
+            getPhaseById(flag.phase)?.label || flag.phase || "Other",
+            flag.questionId,
+            questionLabel,
+            flag.message
+          );
+        });
+
+        const warningCollection = createPhaseQuestionCollection();
+        warningFlags.forEach((flag) => {
+          const questionLabel = flag.sourceQuestion || getQuestionById(flag.questionId)?.prompt || "General";
+          addPhaseQuestionItem(
+            warningCollection,
+            flag.phase,
+            getPhaseById(flag.phase)?.label || flag.phase || "Other",
+            flag.questionId,
+            questionLabel,
+            flag.message
+          );
+        });
+
+        const unknownCollection = createPhaseQuestionCollection();
+        unknowns.forEach((unknown) => {
+          const questionLabel = getQuestionById(unknown.questionId)?.prompt ||
+            unknown.message.replace(/^Unknown: /, "").replace(/^Skipped: /, "");
+          let uncertaintyText = unknown.message;
+          if (unknown.message.startsWith("Unknown: ")) {
+            uncertaintyText = "Unknown response captured.";
+          } else if (unknown.message.startsWith("Skipped: ")) {
+            uncertaintyText = "Question skipped for now.";
+          }
+          addPhaseQuestionItem(
+            unknownCollection,
+            unknown.phase,
+            getPhaseById(unknown.phase)?.label || unknown.phase || "Other",
+            unknown.questionId,
+            questionLabel,
+            uncertaintyText
+          );
+        });
+
+        const probeCollection = createPhaseQuestionCollection();
+        getSuggestedProbeItems(engagement).forEach((probeItem) => {
+          const questionPrompt = probeItem.sourceQuestion || getQuestionById(probeItem.questionId)?.prompt || "General";
+          const linkedQuestion = findProbeQuestionByText(engagement, probeItem.phase, probeItem.text);
+          const linkedAnswer = linkedQuestion ? engagement.answers[linkedQuestion.id] : null;
+          let probeSummaryText = probeItem.text;
+          if (linkedQuestion) {
+            if (hasAnswer(linkedQuestion, linkedAnswer)) {
+              probeSummaryText += " [Answered: " + getAnswerLabel(linkedQuestion, linkedAnswer) + "]";
+            } else if (linkedAnswer && linkedAnswer.skipped) {
+              probeSummaryText += " [Added as question: skipped for now]";
+            } else {
+              probeSummaryText += " [Added as question: pending answer]";
+            }
+          }
+          addPhaseQuestionItem(
+            probeCollection,
+            probeItem.phase,
+            getPhaseById(probeItem.phase)?.label || probeItem.phase || "Other",
+            probeItem.questionId,
+            questionPrompt,
+            probeSummaryText
+          );
+        });
+
+        const criticalConstraintsHtml = buildPhaseQuestionHtml(criticalCollection, "No critical constraints flagged yet.");
+        const watchItemsHtml = buildPhaseQuestionHtml(warningCollection, "No warning flags yet.");
+        const openUncertaintiesHtml = buildPhaseQuestionHtml(unknownCollection, "No open uncertainties flagged.");
+        const suggestedProbesHtml = buildPhaseQuestionHtml(probeCollection, "No probes generated yet.");
+        const noteGroups = {};
+        function ensureNoteGroup(phaseId, phaseLabel) {
+          const key = phaseId || phaseLabel || "other";
+          if (!noteGroups[key]) {
+            noteGroups[key] = {
+              phaseId: phaseId || key,
+              phaseLabel: phaseLabel || getPhaseById(phaseId)?.label || key,
+              synthesisNote: "",
+              questions: []
+            };
+          }
+          return noteGroups[key];
+        }
+        payload.responses.forEach((response) => {
+          const note = (response.note || "").trim();
+          if (!note) {
+            return;
+          }
+          const group = ensureNoteGroup(response.phaseId, response.phaseLabel);
+          group.questions.push({
+            prompt: response.prompt || "",
+            note
+          });
+        });
+        Object.entries(payload.phaseNotes || {}).forEach(([phaseId, noteText]) => {
+          const note = (noteText || "").trim();
+          if (!note) {
+            return;
+          }
+          const phaseLabel = getPhaseById(phaseId)?.label || phaseId;
+          const group = ensureNoteGroup(phaseId, phaseLabel);
+          group.synthesisNote = note;
+        });
+        const groupedNotes = Object.values(noteGroups).sort((a, b) => {
+          const left = phaseOrderById[a.phaseId] ?? Number.MAX_SAFE_INTEGER;
+          const right = phaseOrderById[b.phaseId] ?? Number.MAX_SAFE_INTEGER;
+          if (left !== right) {
+            return left - right;
+          }
+          return a.phaseLabel.localeCompare(b.phaseLabel);
+        });
+        const consultantNotesHtml = groupedNotes.length
+          ? (
+            "<div>" +
+            groupedNotes.map((group) => {
+              const synthesisHtml = group.synthesisNote
+                ? "<div class=\"small text-muted mb-2 dashboard-drillin-note\"><span class=\"fw-semibold\">Group synthesis note:</span> " + escapeHtml(group.synthesisNote) + "</div>"
+                : "";
+              const questionsHtml = group.questions.length
+                ? "<ul class=\"mb-0\">" +
+                  group.questions.map((item) => (
+                    "<li class=\"mb-2\">" +
+                      "<div class=\"small fw-semibold\">" + escapeHtml(item.prompt) + "</div>" +
+                      "<div class=\"small text-muted dashboard-drillin-note\"><span class=\"fw-semibold\">Notes:</span> " + escapeHtml(item.note) + "</div>" +
+                    "</li>"
+                  )).join("") +
+                  "</ul>"
+                : "<p class=\"small text-muted mb-0\">No question-level notes captured for this group.</p>";
+              return (
+                "<div class=\"mb-3 export-summary-phase\">" +
+                  "<p class=\"fw-semibold mb-1\">" + escapeHtml(group.phaseLabel) + "</p>" +
+                  synthesisHtml +
+                  questionsHtml +
+                "</div>"
+              );
+            }).join("") +
+            "</div>"
+          )
+          : "<p class=\"text-muted\">No consultant notes captured yet.</p>";
+        function buildExportCategorySection(title, bodyHtml) {
+          return (
+            "<section class=\"export-summary-category\">" +
+              "<h3 class=\"export-summary-category-title\">" + escapeHtml(title) + "</h3>" +
+              "<div class=\"export-summary-category-body\">" + bodyHtml + "</div>" +
+            "</section>"
+          );
+        }
+
+        const conductedAtLabel = formatTimestampForDisplay(payload.engagement.assessmentConductedAt);
+        const lastRecordedAtLabel = formatTimestampForDisplay(payload.engagement.assessmentLastRecordedAt);
 
         summaryEl.innerHTML = (
           "<h3 class=\"h6\">Engagement</h3>" +
           "<p><strong>" + escapeHtml(payload.engagement.name) + "</strong><br>" +
+          "Assessment conducted: " + escapeHtml(conductedAtLabel) + "<br>" +
+          "Last assessment update: " + escapeHtml(lastRecordedAtLabel) + "<br>" +
           "Answered: " + payload.summary.answeredQuestions + "/" + payload.summary.totalQuestions + "<br>" +
           "Critical flags: " + payload.summary.criticalFlags + ", Warning flags: " + payload.summary.warningFlags + ", Unknowns: " + payload.summary.openUnknowns + "</p>" +
-          "<h3 class=\"h6\">Critical Constraints</h3>" +
-          (criticalFlags.length ? "<ul>" + criticalFlags.map((f) => "<li>" + escapeHtml(f.message) + "</li>").join("") + "</ul>" : "<p class=\"text-muted\">No critical constraints flagged yet.</p>") +
-          "<h3 class=\"h6\">Watch Items</h3>" +
-          (warningFlags.length ? "<ul>" + warningFlags.map((f) => "<li>" + escapeHtml(f.message) + "</li>").join("") + "</ul>" : "<p class=\"text-muted\">No warning flags yet.</p>") +
-          "<h3 class=\"h6\">Open Uncertainties</h3>" +
-          (unknowns.length ? "<ul>" + unknowns.map((u) => "<li>" + escapeHtml(u.message) + "</li>").join("") + "</ul>" : "<p class=\"text-muted\">No open uncertainties flagged.</p>") +
-          "<h3 class=\"h6\">Suggested Next Probes</h3>" +
-          (probes.length ? "<ol>" + probes.map((p) => "<li>" + escapeHtml(p) + "</li>").join("") + "</ol>" : "<p class=\"text-muted\">No probes generated yet.</p>")
+          buildExportCategorySection("Critical Constraints", criticalConstraintsHtml) +
+          buildExportCategorySection("Watch Items", watchItemsHtml) +
+          buildExportCategorySection("Open Uncertainties", openUncertaintiesHtml) +
+          buildExportCategorySection("Suggested Next Probes", suggestedProbesHtml) +
+          buildExportCategorySection("Consultant Notes", consultantNotesHtml)
         );
 
         jsonEl.textContent = JSON.stringify(payload, null, 2);
+        setAiPromptPreview(payload);
+      }
+
+      function buildAiPrompt(payload) {
+        const payloadJson = JSON.stringify(payload, null, 2);
+        const template = (typeof state.aiPromptTemplate === "string" && state.aiPromptTemplate.trim())
+          ? state.aiPromptTemplate.replaceAll("\r\n", "\n")
+          : DEFAULT_AI_PROMPT_TEMPLATE;
+        const payloadBlock = "<SDLC_DIAGNOSTIC_PAYLOAD>\n" + payloadJson + "\n</SDLC_DIAGNOSTIC_PAYLOAD>";
+        let prompt;
+
+        if (AI_PROMPT_BLOCK_PATTERN.test(template)) {
+          prompt = template.replace(AI_PROMPT_BLOCK_PATTERN, payloadBlock);
+        } else if (template.includes(AI_PROMPT_PLACEHOLDER)) {
+          prompt = template.replaceAll(AI_PROMPT_PLACEHOLDER, payloadJson);
+        } else {
+          prompt = template + "\n\n" + payloadBlock;
+        }
+
+        if (prompt.includes(AI_PROMPT_PLACEHOLDER)) {
+          prompt = prompt.replaceAll(AI_PROMPT_PLACEHOLDER, payloadJson);
+        }
+        return prompt;
+      }
+
+      function setAiPromptPreview(payload) {
+        const promptPreviewEl = document.getElementById("exportPromptPreview");
+        if (!promptPreviewEl) {
+          return;
+        }
+        if (!payload || typeof payload !== "object") {
+          promptPreviewEl.textContent = "";
+          return;
+        }
+        promptPreviewEl.textContent = buildAiPrompt(payload);
+      }
+
+      function resetAiPromptTemplate() {
+        state.aiPromptTemplate = DEFAULT_AI_PROMPT_TEMPLATE;
+        const promptTemplateInput = document.getElementById("aiPromptTemplateInput");
+        if (promptTemplateInput) {
+          promptTemplateInput.value = state.aiPromptTemplate;
+        }
+        const engagement = getEngagement();
+        const payload = engagement ? buildExportPayload(engagement) : null;
+        setAiPromptPreview(payload);
+        saveState(true, "AI prompt template reset to default.");
       }
 
       function render() {
@@ -2857,12 +4403,22 @@
             if (parsed.engagement && parsed.responses) {
               const name = (parsed.engagement.name || "Imported Engagement").trim();
               importedEngagement = createEngagement(name);
+              importedEngagement.createdAt = normalizeIsoTimestamp(parsed.engagement.createdAt) || importedEngagement.createdAt;
+              importedEngagement.updatedAt = normalizeIsoTimestamp(parsed.engagement.updatedAt) || importedEngagement.updatedAt;
+              importedEngagement.assessmentConductedAt = normalizeIsoTimestamp(parsed.engagement.assessmentConductedAt);
               importedEngagement.profile = parsed.engagement.profile || importedEngagement.profile;
-              importedEngagement.phaseNotes = parsed.phaseNotes || {};
+              importedEngagement.phaseNotes = normalizePhaseNotes(parsed.phaseNotes);
+              importedEngagement.probeQuestions = normalizeProbeQuestions(
+                parsed.probeQuestions || parsed.engagement.probeQuestions
+              );
 
               (parsed.responses || []).forEach((response) => {
+                const values = Array.isArray(response.answerValues)
+                  ? response.answerValues.filter((value) => typeof value === "string" && value.length > 0)
+                  : [];
                 importedEngagement.answers[response.questionId] = {
-                  value: response.answerValue || "",
+                  value: response.answerValue || (values.length === 1 ? values[0] : ""),
+                  values,
                   text: response.freeText || "",
                   otherText: "",
                   note: response.note || "",
@@ -2870,8 +4426,46 @@
                   updatedAt: response.updatedAt || new Date().toISOString()
                 };
               });
+
+              if (importedEngagement.probeQuestions.length === 0) {
+                (parsed.responses || []).forEach((response, index) => {
+                  if (getStaticQuestionById(response.questionId)) {
+                    return;
+                  }
+                  const prompt = typeof response.prompt === "string" ? response.prompt.trim() : "";
+                  if (!prompt) {
+                    return;
+                  }
+                  const phaseCandidate = getPhaseGroupId(response.phaseId || "analysis");
+                  const phaseId = PHASE_ID_SET.has(phaseCandidate) ? phaseCandidate : "analysis";
+                  if (findProbeQuestionByText(importedEngagement, phaseId, prompt)) {
+                    return;
+                  }
+                  importedEngagement.probeQuestions.push({
+                    id: (typeof response.questionId === "string" && response.questionId.trim())
+                      ? response.questionId.trim()
+                      : (PROBE_QUESTION_PREFIX + Date.now() + "_" + Math.random().toString(16).slice(2, 8)),
+                    phase: phaseId,
+                    order: 10000 + index,
+                    kind: "text",
+                    prompt,
+                    why: "Probe imported from prior export response.",
+                    placeholder: "Capture answer and supporting evidence.",
+                    sourceQuestionId: "",
+                    sourceQuestion: "",
+                    createdAt: response.updatedAt || new Date().toISOString(),
+                    isProbeQuestion: true
+                  });
+                });
+                importedEngagement.probeQuestions = normalizeProbeQuestions(importedEngagement.probeQuestions);
+              }
+              if (!importedEngagement.assessmentConductedAt) {
+                importedEngagement.assessmentConductedAt = inferAssessmentConductedAtFromAnswers(importedEngagement.answers);
+              }
+              realignProbeQuestionPhases(importedEngagement);
             } else if (parsed.engagements && parsed.activeEngagementId) {
               Object.assign(state, parsed);
+              sanitizeLoadedState();
               ensureCurrentQuestion();
               saveState(true, "Workspace imported.");
               render();
@@ -2895,18 +4489,19 @@
       function copyAiPrompt() {
         const engagement = getEngagement();
         const payload = buildExportPayload(engagement);
-        const prompt = [
-          "Analyze this SDLC diagnostic payload.",
-          "1) Identify most likely systemic constraints.",
-          "2) Identify high-risk conclusions with weak support.",
-          "3) Identify top unresolved uncertainties.",
-          "4) Recommend next 10 probes (questions/artifacts) to increase confidence.",
-          "",
-          JSON.stringify(payload, null, 2)
-        ].join("\n");
+        const prompt = buildAiPrompt(payload);
 
         navigator.clipboard.writeText(prompt)
           .then(() => saveState(true, "AI prompt copied to clipboard."))
+          .catch(() => showAlertModal("Clipboard access failed. You can still copy from the JSON preview.", "Clipboard Access"));
+      }
+
+      function copyStructuredPayload() {
+        const engagement = getEngagement();
+        const payload = engagement ? buildExportPayload(engagement) : {};
+
+        navigator.clipboard.writeText(JSON.stringify(payload, null, 2))
+          .then(() => saveState(true, "Structured payload copied to clipboard."))
           .catch(() => showAlertModal("Clipboard access failed. You can still copy from the JSON preview.", "Clipboard Access"));
       }
 
@@ -2914,6 +4509,11 @@
         document.getElementById("modeInterviewBtn").addEventListener("click", () => setMode("interview"));
         document.getElementById("modeDashboardBtn").addEventListener("click", () => setMode("dashboard"));
         document.getElementById("modeExportBtn").addEventListener("click", () => setMode("export"));
+        document.querySelectorAll("button[data-dash-filter]").forEach((button) => {
+          button.addEventListener("click", () => {
+            setDashboardDrillInFilter(button.getAttribute("data-dash-filter") || "critical");
+          });
+        });
 
         document.getElementById("engagementSelect").addEventListener("change", (event) => {
           setActiveEngagement(event.target.value);
@@ -2925,6 +4525,9 @@
         });
         document.getElementById("createEngagementConfirmBtn").addEventListener("click", createNewEngagementFromModal);
         document.getElementById("deleteEngagementBtn").addEventListener("click", deleteCurrentEngagement);
+        document.getElementById("deleteProbeQuestionBtn").addEventListener("click", () => {
+          deleteCurrentProbeQuestion();
+        });
 
         document.getElementById("backBtn").addEventListener("click", () => goToAdjacentQuestion("prev"));
         document.getElementById("skipBtn").addEventListener("click", skipCurrentQuestion);
@@ -2982,6 +4585,15 @@
         });
         document.getElementById("printSummaryBtn").addEventListener("click", () => window.print());
         document.getElementById("copyPromptBtn").addEventListener("click", copyAiPrompt);
+        document.getElementById("resetPromptTemplateBtn").addEventListener("click", resetAiPromptTemplate);
+        document.getElementById("aiPromptTemplateInput").addEventListener("input", (event) => {
+          state.aiPromptTemplate = event.target.value;
+          const engagement = getEngagement();
+          const payload = engagement ? buildExportPayload(engagement) : null;
+          setAiPromptPreview(payload);
+          queueSave();
+        });
+        document.getElementById("copyPayloadBtn").addEventListener("click", copyStructuredPayload);
 
         document.addEventListener("keydown", (event) => {
           const targetTag = (event.target && event.target.tagName || "").toLowerCase();
