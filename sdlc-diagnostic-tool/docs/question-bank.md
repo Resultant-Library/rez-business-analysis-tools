@@ -13,8 +13,13 @@ Every question has:
 - Structured answer options or free text
 - Optional branching conditions (`requiresProfile`, `requiresAnswer`)
 - Optional flag + suggested probe tied to risky answers
+- Optional promotion of suggested probes into answerable follow-up questions
 
 ## Phase Inventory
+
+The interview UI groups the detailed sections below into lifecycle phases:
+Planning, Analysis, Designing, Development, Testing, Implementation, and Maintenance.
+Detailed sections remain unchanged to preserve branch logic and diagnostic depth.
 
 ## 1) Company Profile
 
